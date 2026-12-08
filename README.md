@@ -55,7 +55,7 @@ Recorded on 8 December 2026 at 12:38 UTC, account `EfMw…SKne`, snapshot slot 4
 
 Mainnet simulation of Rivorn's order at slot 478994632: the Phoenix program accepted it, 115,308 compute units, and the decoded trader account shows the short going from 2,586.87 to 2,509.27 SOL. `pnpm live:simulate <authority>` reproduces this for any supported account; live accounts trade, so the numbers move with them.
 
-## Judge path (about two minutes)
+## Judge path (about three minutes)
 
 1. Open https://rivorn.vercel.app and choose **Try recovery lab**. The portfolio loads from a LiteSVM instance running Phoenix's deployed mainnet programs.
 2. **Set stress scenarios**, then **Generate recovery plan**. Read the headline: same constraint, $16,830.70 less exposure cut than pro-rata. The chart shows each scenario before and projected, with its margin tier in words.
@@ -64,7 +64,7 @@ Mainnet simulation of Rivorn's order at slot 478994632: the Phoenix program acce
 5. **Execute** shows each order's fills from Phoenix events, position before and after, and the observed scenario surplus beside the projection. Pick **Top of book pulled (adverse move)** on a fresh plan to see the program refuse the second order and the run end `PARTIAL`.
 6. **Receipt**: download the JSON, then **Verify receipt (server replay)**. The server rebuilds the sandbox from pinned inputs, re-plans, re-executes and passes 13 checks.
 
-To try a real account, choose **Try a live mainnet account** or paste a Phoenix authority address. Rivorn reads its cross-margin subaccount from Phoenix mainnet, presets the stress at its breaking point and plans against it. It never signs or sends a mainnet transaction; the plan's orders are checked with an unsigned `simulateTransaction`.
+7. Back on the entry page, choose **Try a live mainnet account** (or paste a Phoenix authority). It opens the first verified example account that currently holds positions, shows the move that breaks it, and presets the stress there. Generate the plan, review and approve it, then **Simulate on Solana mainnet**: each order shows the Phoenix program's verdict, slot, compute units and the position before and after. Nothing is signed or sent.
 
 ## Architecture
 
@@ -130,7 +130,7 @@ One measured pass of the API flow against the deployed app (Vercel, Node runtime
 
 ## Tests
 
-- `pnpm test`: 75 tests in 11 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), breaking point (5), mainnet order simulation requests and results (9), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
+- `pnpm test`: 84 tests in 12 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), breaking point (5), mainnet order simulation requests and results (9), simulation view and approval helpers (9), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
 - `pnpm e2e`: 4 Playwright tests in Chromium. The entry page's recorded result matches the live solver's headline; the judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (4/4 passed).
 - Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
