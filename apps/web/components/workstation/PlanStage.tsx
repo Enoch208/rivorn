@@ -25,7 +25,7 @@ export function PlanStage({ prepared, flow, symbols }: Props) {
   ];
   return <>
     <SolverStatusCallout status={plan.status} reasons={plan.reasonCodes} searchMetadata={metadata.join(" · ")} />
-    {plan.comparison && <PlanComparison comparison={plan.comparison} />}
+    {plan.comparison && <PlanComparison comparison={plan.comparison} closestCandidate={closestCandidate} />}
     <Panel title="Position locks" actions={<Button testId="recompute" variant="secondary" onClick={flow.generate}
       loading={flow.pending === "plan"} disabledReason={flow.valid.reason}>Recompute</Button>}>
       <fieldset className="inline" disabled={Boolean(flow.pending)}><legend className="sr-only">Position locks</legend>

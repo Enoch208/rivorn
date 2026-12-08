@@ -1,5 +1,7 @@
 import type { Comparison, StrategySummary } from "@rivorn/risk-core";
 import { formatBps, toBig } from "@rivorn/shared";
+import { type Column, DataTable } from "@/components/ui/DataTable";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { Panel } from "@/components/ui/Panel";
 import { Metric } from "@/components/ui/Metric";
 import { StatusChip } from "@/components/ui/StatusChip";
@@ -29,17 +31,56 @@ export function StrategyCard({ label, result }: { readonly label: string; readon
   </article>;
 }
 
-export function PlanComparison({ comparison }: { readonly comparison: Comparison }) {
+interface ComparisonRow {
+  readonly label: string;
+  readonly result: StrategySummary | null;
+  readonly detail?: string;
+}
+
+const amount = (row: ComparisonRow, key: "grossReducedAtoms" | "costAtoms" | "worstSurplusAtoms") => {
+  const value = row.result?.[key];
+  return value != null && row.result?.worstSurplusAtoms != null ? usd(value) : "—";
+};
+
+const columns: readonly Column<ComparisonRow>[] = [
+  { key: "strategy", label: "Strategy", render: row => <div><strong>{row.label}</strong>
+    {row.detail && <p className="helper">{row.detail}</p>}</div> },
+  { key: "cut", label: "Exposure cut", numeric: true, mono: true, render: row => amount(row, "grossReducedAtoms") },
+  { key: "cost", label: "Modeled cost", numeric: true, mono: true, render: row => amount(row, "costAtoms") },
+  { key: "surplus", label: "Worst stressed surplus", numeric: true, mono: true, render: row => amount(row, "worstSurplusAtoms") },
+  { key: "meets", label: "Meets buffer", align: "right", render: ({ result }) => <StatusChip tone={result?.feasible ? "meets" : "uncertain"}>
+    {result?.feasible ? "Yes" : result ? "No" : "No plan found"}
+  </StatusChip> },
+];
+
+export function PlanComparison({ comparison, closestCandidate }: { readonly comparison: Comparison; readonly closestCandidate: StrategySummary | null }) {
   const { rivorn, proRata, fullClose, exposurePreservedVsProRataAtoms: preserved, reductionSavedVsProRataBps: saved } = comparison;
   const headline = comparison.comparable && preserved !== null && toBig(preserved) > 0n && saved !== null
     ? `Same constraint, ${usd(preserved)} less exposure cut than pro-rata (${formatBps(saved)} less)` : undefined;
-  return <Panel title="Plan comparison" eyebrow="Identical risk constraints">
-    {headline ? <p data-testid="comparison-headline" className="comparison-headline">{headline}</p>
-      : <p className="comparison-note">{proRata.feasible ? comparison.note : "Pro-rata found no feasible trim in 1% steps"}</p>}
+  const { closeLargestFirst, doNothing } = comparison;
+  const closed = closeLargestFirst?.closedSymbols;
+  const rows: ComparisonRow[] = [
+    { label: "Rivorn", result: rivorn ?? closestCandidate, detail: !rivorn && closestCandidate ? "Closest evaluated cut" : undefined },
+    { label: "Pro-rata", result: proRata, detail: !proRata.feasible && proRata.results.length ? "Closest evaluated trim" : undefined },
+    { label: "Close largest first", result: closeLargestFirst ?? null,
+      detail: [closed && (closed.length ? `Close ${closed.join(", ")}.` : "No positions closed."), closeLargestFirst?.reason].filter(Boolean).join(" ") },
+    { label: "Do nothing", result: doNothing ?? null },
+  ];
+  const details = <>
     <div className="strategy-grid">
       <StrategyCard label="Rivorn plan" result={rivorn} /><StrategyCard label="Pro-rata trim" result={proRata} />
       <StrategyCard label="Full close" result={fullClose} />
     </div>
     <div className="comparison-legend"><span><i className="legend-cut" />Reduced</span><span><i className="legend-retained" />Retained</span></div>
+  </>;
+  return <Panel title="Plan comparison" eyebrow="Identical risk constraints">
+    {headline ? <p data-testid="comparison-headline" className="comparison-headline">{headline}</p>
+      : <p className="comparison-note">{proRata.feasible ? comparison.note : "Pro-rata found no feasible trim in 1% steps"}</p>}
+    {closeLargestFirst && doNothing ? <>
+      <h3 className="group-title">Same constraint, four ways</h3>
+      <DataTable caption="Same constraint, four ways" rows={rows} columns={columns} rowKey={row => row.label}
+        emptyText="No strategies evaluated." />
+      <Disclosure summary="Exposure retained and full-close comparison">{details}</Disclosure>
+    </> : details}
   </Panel>;
 }
