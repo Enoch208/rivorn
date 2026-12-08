@@ -3,6 +3,7 @@ export * from "./compiled";
 export * from "./evaluator";
 export * from "./inspect";
 export * from "./live";
+export * from "./live-account";
 export * from "./orders";
 export * from "./planning";
 export * from "./schemas";

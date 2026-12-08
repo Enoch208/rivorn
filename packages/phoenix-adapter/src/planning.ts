@@ -5,7 +5,7 @@ import { booksOf, positionsOf } from "./snapshot";
 import { freshnessIssue, unsupportedReasons } from "./support";
 
 export const PLAN_VALID_FOR_MS = 120_000;
-export const MAX_LIVE_DATA_AGE_MS = 30_000;
+export const MAX_LIVE_DATA_AGE_MS = 120_000;
 
 export interface SnapshotPlanInput {
   readonly snapshot: Snapshot;
