@@ -39,11 +39,11 @@ export const buildMarkets = (positions: readonly Position[], books: readonly Boo
       };
     });
 
+export const marketNotionalAtoms = (market: Market): bigint =>
+  market.absLots * toBig(market.position.markPriceTicks) * toBig(market.position.tickSize);
+
 export const grossNotionalAtoms = (markets: readonly Market[]): bigint =>
-  markets.reduce(
-    (total, market) => total + market.absLots * toBig(market.position.markPriceTicks) * toBig(market.position.tickSize),
-    0n,
-  );
+  markets.reduce((total, market) => total + marketNotionalAtoms(market), 0n);
 
 export const lotsAtBps = (absLots: bigint, bps: number): bigint => (absLots * BigInt(bps)) / 10_000n;
 

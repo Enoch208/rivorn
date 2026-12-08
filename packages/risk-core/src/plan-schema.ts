@@ -2,7 +2,7 @@ import { DecimalString, UnsignedDecimalString } from "@rivorn/shared";
 import { z } from "zod";
 import { PlanStatusSchema, ReductionSchema, ScenarioResultSchema, SearchMetadataSchema, Symbol } from "./schemas";
 
-export const StrategySchema = z.enum(["RIVORN", "PRO_RATA", "FULL_CLOSE"]);
+export const StrategySchema = z.enum(["RIVORN", "PRO_RATA", "FULL_CLOSE", "DO_NOTHING", "CLOSE_LARGEST_FIRST"]);
 export type Strategy = z.infer<typeof StrategySchema>;
 
 export const StrategySummarySchema = z.object({
@@ -25,6 +25,8 @@ export const ComparisonSchema = z.object({
   rivorn: StrategySummarySchema.nullable(),
   proRata: StrategySummarySchema,
   fullClose: StrategySummarySchema,
+  doNothing: StrategySummarySchema.optional(),
+  closeLargestFirst: StrategySummarySchema.extend({ closedSymbols: z.array(Symbol).optional() }).optional(),
   exposurePreservedVsProRataAtoms: DecimalString.nullable(),
   reductionSavedVsProRataBps: z.number().int().nullable(),
   comparable: z.boolean(),

@@ -28,7 +28,7 @@ export interface SolverRequest {
 
 export type SolverOutcome =
   | { readonly status: "STALE_DATA" | "UNSUPPORTED"; readonly reasonCodes: readonly string[] }
-  | { readonly status: "NO_ACTION"; readonly before: readonly ScenarioResult[]; readonly reasonCodes: readonly string[] }
+  | { readonly status: "NO_ACTION"; readonly markets: readonly Market[]; readonly before: readonly ScenarioResult[]; readonly reasonCodes: readonly string[] }
   | {
       readonly status: "FEASIBLE" | "NO_FEASIBLE_PLAN_FOUND";
       readonly before: readonly ScenarioResult[];
@@ -114,7 +114,7 @@ export const solve = (request: SolverRequest): SolverOutcome => {
   const markets = buildMarkets(request.positions, request.books, request.policy);
   const before = toScenarioResults(request.evaluate([]), request.policy, request.rules);
   if (allMeet(before)) {
-    return { status: "NO_ACTION", before, reasonCodes: ["BASELINE_MEETS_POLICY"] };
+    return { status: "NO_ACTION", markets, before, reasonCodes: ["BASELINE_MEETS_POLICY"] };
   }
   const budget: SearchBudget = { maxCandidates: limits.maxCandidates, deadlineAtMs: started + limits.deadlineMs, now: request.now, evaluated: 0 };
   const context = createContext(request, markets, budget);
