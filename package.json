@@ -15,10 +15,12 @@
     "markets:capture": "tsx packages/sandbox/scripts/capture-markets.ts",
     "lab:plan": "tsx packages/sandbox/scripts/plan-lab.ts",
     "lab:run": "tsx packages/sandbox/scripts/run-lab.ts",
-    "receipt:verify": "tsx packages/sandbox/scripts/verify-receipt.ts"
+    "receipt:verify": "tsx packages/sandbox/scripts/verify-receipt.ts",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
     "@rivorn/phoenix-adapter": "workspace:*",
     "@rivorn/receipts": "workspace:*",
     "@rivorn/risk-core": "workspace:*",
