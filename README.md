@@ -1,0 +1,148 @@
+# Rivorn
+
+**What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?**
+
+Risk understood. Exposure controlled.
+
+A trader running a cross-margin book on Phoenix perpetuals sees one stress scenario push the account below maintenance margin. The usual answer is to trim every position by the same percentage until the numbers look better. That cuts the hedges with the risk, and it usually cuts more than needed. Rivorn takes the trader's stress buffer, price shocks and position locks, searches reduce-only plans with the Phoenix margin calculator, and returns the plan with the least gross exposure cut that meets every selected scenario. It shows the pro-rata trim under the same snapshot, fees, book and policy next to it, runs the approved orders against the real Phoenix program binaries, reconciles the fills and writes a receipt anyone can replay.
+
+**Live app:** https://rivorn.vercel.app (recovery lab with execution, plus read-only inspection of any Phoenix mainnet account)
+
+Everything in this repository was built during the Solana Perpetuals and Prediction Markets hackathon, December 2026.
+
+## The recorded result
+
+Recovery lab account: $10,000 USDC collateral, long 1,000 SOL, long 1.2 BTC, short 20 ETH ($144,340.00 gross at the captured marks). Two scenarios: risk-off (SOL -12%, BTC -8%, ETH -9%) and ETH squeeze (ETH +15%, SOL -3%, BTC -1%). Policy: keep at least $2,000 of maintenance surplus in every scenario, slippage limit 1%, modeled cost cap $500.
+
+Before any change, risk-off leaves -$1,293.59 of maintenance surplus (below maintenance margin) and ETH squeeze leaves $785.40 (below cancel-order margin).
+
+| Same snapshot, scenarios, fees, book and policy | Rivorn | Pro-rata trim | Close everything |
+| --- | ---: | ---: | ---: |
+| Orders | Sell 400 SOL, sell 0.06 BTC | Sell 30% of each position | Close all three |
+| Gross exposure cut (at mark) | **$26,471.30** | $43,302.00 | $144,340.00 |
+| Exposure kept | $117,868.70 | $101,038.00 | $0.00 |
+| Worst projected surplus | $2,006.29 | $2,057.58 | $9,858.16 |
+| Modeled cost (fees plus price below mark) | $11.60 | $19.55 | $81.75 |
+
+Same risk constraint, $16,830.70 less exposure cut than pro-rata (38.86% less). Source: `pnpm lab:plan`, snapshot `0b2da420…6801b`.
+
+Lock SOL and recompute: Rivorn sells 0.816 BTC and buys back 1.6 ETH ($40,697.20 cut) and meets both scenarios. Pro-rata, trimming only BTC and ETH, finds no feasible trim at any 1% step: it cuts the ETH short, the position that gains in risk-off, at the same rate as BTC. Lock SOL and BTC: no feasible plan found in the searched grid, and the app says so.
+
+### One example is not a claim, so here are 36
+
+`pnpm lab:sweep` plans 36 policies against the same snapshot: buffer from $0 to $4,000 in $500 steps, with no lock or with one position locked.
+
+| Outcome | Policies |
+| --- | ---: |
+| Both strategies feasible, Rivorn cuts less | 30 |
+| Both feasible, equal cut ($0 buffer, ETH locked) | 1 |
+| Only Rivorn finds a plan (SOL locked, $2,000 to $3,000) | 3 |
+| No feasible plan in the searched grid for either | 2 |
+
+Median reduction saved against pro-rata where both are feasible: 38.81% (range 0% to 60.76%). Full table: `benchmarks/policy-sweep.json`.
+
+## Judge path (about two minutes)
+
+1. Open https://rivorn.vercel.app and choose **Try recovery lab**. The portfolio loads from a LiteSVM instance running Phoenix's deployed mainnet programs.
+2. **Set stress scenarios**, then **Generate recovery plan**. Read the headline: same constraint, $16,830.70 less exposure cut than pro-rata. The chart shows each scenario before and projected, with its margin tier in words.
+3. Lock **SOL** and press **Recompute**. Rivorn moves the cut to BTC and ETH; pro-rata reports no feasible trim. Lock **BTC** as well: no feasible plan found in the searched grid. Release both locks and recompute.
+4. **Review order set**: the exact `PlaceMarketOrder` instructions, decoded packets (reduce-only flag, price limit, minimum fill), account checks and a plan expiry timer. Tick the approval box and **Approve order set**.
+5. **Execute** shows each order's fills from Phoenix events, position before and after, and the observed scenario surplus beside the projection. Pick **Top of book pulled (adverse move)** on a fresh plan to see the program refuse the second order and the run end `PARTIAL`.
+6. **Receipt**: download the JSON, then **Verify receipt (server replay)**. The server rebuilds the sandbox from pinned inputs, re-plans, re-executes and passes 13 checks.
+
+To try a real account, paste a Phoenix authority address on the entry page. Rivorn reads its cross-margin subaccount from Phoenix mainnet, read-only, and plans against it. It never signs or sends a mainnet transaction.
+
+## Architecture
+
+```
+apps/web                 Next.js 16 workstation and API routes (Node runtime)
+packages/risk-core       Pure solver, pro-rata and full-close baselines, plan schema. No protocol code.
+packages/phoenix-adapter Rise SDK margin evaluator, market capture, live account reader, order builder, instruction inspection
+packages/sandbox         Fixture exchange on Phoenix program binaries in LiteSVM, execution, reconciliation, receipt replay
+packages/receipts        Execution and receipt schemas, canonical hashing, integrity checks
+packages/shared          bigint money, canonical JSON, formatting
+```
+
+Every boundary is a zod schema. Money is `bigint` in native units (USDC atoms, base lots, price ticks) end to end; the engine never uses floats. The browser never sees a key: approval is a plan id and a checkbox, and execution runs server-side in a LiteSVM instance built for that request.
+
+## Decision logic
+
+- **Evaluator.** Each candidate is scored with the Rise SDK margin calculator (`simulateMarginScenarios`): reductions as `fillPosition` actions at the book-walk price rounded against the trader plus the market's taker fee, shocks as `moveMarkPrice`. Surplus is effective collateral minus maintenance margin, both from the SDK.
+- **Constraint.** A plan qualifies when every selected scenario keeps surplus at or above the buffer, the SDK risk tier stays above the liquidation tiers, every fill stays inside the slippage limit on the captured book, and modeled cost stays under the cap. Orders are reduce-only and never flip a position.
+- **Search.** Every unlocked position gets 21 levels (0% to 100% in 5% steps). Candidates are ordered by gross exposure cut, then cost, order count and symbols, and evaluated in that order. The first feasible candidate is the minimum of the grid. A 1% refinement pass just below each winning level keeps the grid winner unless it finds a feasible candidate that ranks ahead of it. The plan records how many candidates were in the grid, how many were evaluated and why the search stopped.
+- **Baseline.** Pro-rata trims every unlocked position by the same percentage in 1% steps, scored by the same evaluator. Full close is shown for scale.
+- **Statuses.** `NO_ACTION`, `FEASIBLE`, `NO_FEASIBLE_PLAN_FOUND`, `UNSUPPORTED`, `STALE_DATA`. An infeasible baseline is labelled as infeasible, never counted as a win.
+
+## Execution evidence
+
+`receipts/demo-receipt.json` (`rcpt_27831687c998f89d`) records the lab plan executed on Phoenix program binaries in LiteSVM (local):
+
+| Order | Outcome | Filled | Average price (expected) | Taker fee (expected) | Position |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sell SOL, reduce-only, limit $58.53 | Filled, 3 fills | 400 SOL | $59.11 ($59.11) | $8.275984 ($8.275984) | 1,000 to 600 SOL |
+| Sell BTC, reduce-only, limit $46,585 | Filled, 1 fill | 0.06 BTC | $47,059 ($47,059) | $0.988239 ($0.988239) | 1.2 to 1.14 BTC |
+
+| Scenario | Projected surplus | Observed surplus | Meets $2,000 buffer |
+| --- | ---: | ---: | --- |
+| Risk-off | $2,207.91 | $2,209.58 | Yes |
+| ETH squeeze | $2,006.29 | $2,007.96 | Yes |
+
+Fills are decoded from `OrderFilled`, `SplineFilled` and `TradeSummary` events; observed surplus is computed from the account state read back after the last order. With the top of book pulled before sending, the SOL order fills, the program rejects the BTC order with `OrderIocMinimumNotMet`, nothing further is sent, and both scenarios end below the buffer ($1,951.96 and $1,945.51). The receipt records `PARTIAL` and the reason.
+
+Before any order is sent, the server rebuilds the exchange and refuses to continue if the pre-state hash differs from the plan's snapshot, the plan expired, an action fails validation, or re-planning with the same inputs does not reproduce the plan. Tampered and expired plans are covered by tests.
+
+## How to verify
+
+```bash
+pnpm receipt:verify receipts/demo-receipt.json
+```
+
+Thirteen checks: schema, receipt hash, plan hash, execution hash, policy hash, scenario hash, plan and snapshot references, market capture hash, lab account hash, program binary sha256 pins, rebuilt pre-state, re-planned plan id and actions, and re-executed fills, post-state and scenario results. Recorded output: `VERIFIED: 13/13 checks in 697 ms`. The same replay runs from the Receipt screen.
+
+## Benchmark
+
+`pnpm benchmark`, 10 runs, Apple M5, Node 24.14.1. Each run must complete and replay cleanly or the script fails. Recorded in `benchmarks/timings.json`.
+
+| Step | Median | Max |
+| --- | ---: | ---: |
+| Build fixture exchange (4 programs, 3 markets, top 24 book levels per side) | 220.9 ms | 279.4 ms |
+| Plan, no locks (9,260 candidates in grid, 382 evaluated, 35 refined) | 23.6 ms | 37.2 ms |
+| Plan, SOL locked (440 in grid, 216 evaluated) | 13.5 ms | 15.7 ms |
+| Plan, SOL and BTC locked (20 in grid, all evaluated, none feasible) | 3.8 ms | 4.3 ms |
+| Execute: rebuild, send, reconcile | 335.9 ms | 348.1 ms |
+| Receipt replay, 13 checks | 587.3 ms | 638.3 ms |
+
+One measured pass of the API flow against the deployed app (Vercel, Node runtime), network included: lab load 4.0 s, plan 0.7 s, execution 3.1 s, replay 4.9 s.
+
+## Tests
+
+- `pnpm test`: 48 tests in 8 files. Unit: solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
+- `pnpm e2e`: 3 Playwright tests in Chromium. The judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (3/3 passed).
+- Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
+
+## Honest limits
+
+Execution is local: Phoenix program binaries in LiteSVM with fixture actors and test collateral. Live accounts are read-only and are never executed against. Scenarios are deterministic sensitivity analyses, not forecasts. The solver's answer is the minimum of a 5% grid with 1% refinement, not of every possible order size. The lab's order book is a captured snapshot mirrored by one maker. Details in [docs/limitations.md](docs/limitations.md).
+
+## Setup
+
+Requires Node 24 and pnpm 10.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm programs:fetch
+```
+
+```bash
+pnpm dev
+```
+
+`programs:fetch` reads the four Phoenix programs from Solana mainnet (read-only RPC) into `.phoenix-programs/`. The sandbox refuses to start unless each binary matches the sha256 pinned in `fixtures/phoenix-programs.json`. The app runs on http://localhost:5230. Command-line equivalents of the demo are in [docs/reproduce-demo.md](docs/reproduce-demo.md).
+
+## Credits
+
+- Phoenix perpetuals by Ellipsis Labs: the deployed Eternal, Ember, Hawkeye and Flight programs (dumped from mainnet, not redistributed), market parameters and order books captured from the public Phoenix API on 8 December 2026 (`fixtures/phoenix-mainnet-markets.json`), and the Rise SDK `@ellipsis-labs/rise` 0.14.1 (MIT) for margin math, instruction builders, event decoders and the LiteSVM test harness.
+- LiteSVM 1.4.1, `@solana/kit`, Next.js, React, Tailwind CSS, zod, lucide-react, Vitest and Playwright.

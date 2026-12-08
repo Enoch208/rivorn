@@ -7,16 +7,17 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm --filter @rivorn/web dev",
     "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "build": "pnpm -r build",
+    "e2e": "playwright test",
     "programs:fetch": "tsx packages/sandbox/scripts/fetch-programs.ts",
     "markets:capture": "tsx packages/sandbox/scripts/capture-markets.ts",
     "lab:plan": "tsx packages/sandbox/scripts/plan-lab.ts",
     "lab:run": "tsx packages/sandbox/scripts/run-lab.ts",
     "receipt:verify": "tsx packages/sandbox/scripts/verify-receipt.ts",
-    "e2e": "playwright test",
     "lab:sweep": "tsx packages/sandbox/scripts/sweep-lab.ts",
     "benchmark": "tsx packages/sandbox/scripts/benchmark.ts"
   },
