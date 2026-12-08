@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from "react";
-import { LoaderCircle } from "lucide-react";
+import { Children, useId, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 
 export interface ButtonProps {
   readonly testId?: string;
@@ -15,12 +15,12 @@ export interface ButtonProps {
 export function Button({ children, variant = "primary", loading, disabledReason, onClick, type = "button", label, testId }: ButtonProps) {
   const id = useId();
   const reason = disabledReason || (loading ? "Working…" : undefined);
+  const name = label ?? (Children.toArray(children).filter(child => typeof child === "string").join("").trim() || undefined);
   return (
     <span className="button-field">
       <button data-testid={testId} className={`button button-${variant}`} type={type} onClick={onClick} disabled={Boolean(reason)}
-        aria-busy={loading || undefined} aria-describedby={reason ? id : undefined} aria-label={label}>
-        {loading && <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />}
-        {children}
+        aria-busy={loading || undefined} aria-describedby={reason ? id : undefined} aria-label={name}>
+        {children}{variant === "primary" && <ArrowRight size={14} strokeWidth={1.5} className="primary-arrow" aria-hidden="true" />}
       </button>
       {reason && <span className="helper button-reason" id={id}>{reason}</span>}
     </span>

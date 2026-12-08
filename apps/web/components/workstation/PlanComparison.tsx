@@ -2,7 +2,6 @@ import type { Comparison, StrategySummary } from "@rivorn/risk-core";
 import { formatBps, toBig } from "@rivorn/shared";
 import { type Column, DataTable } from "@/components/ui/DataTable";
 import { Disclosure } from "@/components/ui/Disclosure";
-import { Panel } from "@/components/ui/Panel";
 import { Metric } from "@/components/ui/Metric";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { usd } from "@/lib/client/format";
@@ -55,8 +54,7 @@ const columns: readonly Column<ComparisonRow>[] = [
 
 export function PlanComparison({ comparison, closestCandidate }: { readonly comparison: Comparison; readonly closestCandidate: StrategySummary | null }) {
   const { rivorn, proRata, fullClose, exposurePreservedVsProRataAtoms: preserved, reductionSavedVsProRataBps: saved } = comparison;
-  const headline = comparison.comparable && preserved !== null && toBig(preserved) > 0n && saved !== null
-    ? `Same constraint, ${usd(preserved)} less exposure cut than pro-rata (${formatBps(saved)} less)` : undefined;
+  const comparableSaving = comparison.comparable && preserved !== null && toBig(preserved) > 0n && saved !== null;
   const { closeLargestFirst, doNothing } = comparison;
   const closed = closeLargestFirst?.closedSymbols;
   const rows: ComparisonRow[] = [
@@ -73,14 +71,15 @@ export function PlanComparison({ comparison, closestCandidate }: { readonly comp
     </div>
     <div className="comparison-legend"><span><i className="legend-cut" />Reduced</span><span><i className="legend-retained" />Retained</span></div>
   </>;
-  return <Panel title="Plan comparison" eyebrow="Identical risk constraints">
-    {headline ? <p data-testid="comparison-headline" className="comparison-headline">{headline}</p>
-      : <p className="comparison-note">{proRata.feasible ? comparison.note : "Pro-rata found no feasible trim in 1% steps"}</p>}
+  return <section className="panel plan-comparison">
+    <p className="eyebrow">Plan comparison · Identical risk constraints</p>
+    {comparableSaving ? <h2 data-testid="comparison-headline" className="comparison-headline">Same constraint, <em>{usd(preserved)}</em> less exposure cut than pro-rata ({formatBps(saved)} less)</h2>
+      : <h2 className="comparison-headline">{proRata.feasible ? comparison.note : "Pro-rata found no feasible trim in 1% steps"}</h2>}
     {closeLargestFirst && doNothing ? <>
       <h3 className="group-title">Same constraint, four ways</h3>
       <DataTable caption="Same constraint, four ways" rows={rows} columns={columns} rowKey={row => row.label}
         emptyText="No strategies evaluated." />
       <Disclosure summary="Exposure retained and full-close comparison">{details}</Disclosure>
     </> : details}
-  </Panel>;
+  </section>;
 }

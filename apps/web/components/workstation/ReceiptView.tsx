@@ -1,4 +1,4 @@
-import { Download, Terminal } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Disclosure } from "@/components/ui/Disclosure";
@@ -25,6 +25,7 @@ export interface ReceiptViewProps {
   readonly scenarios: readonly ReceiptScenario[];
   readonly residualViolations: readonly string[] | null;
   readonly hashes: readonly ReceiptHash[];
+  readonly jsonExcerpt: string;
   readonly verificationCommand?: string;
   readonly onDownload?: () => void;
   readonly downloadDisabledReason?: string;
@@ -37,7 +38,7 @@ const columns: readonly Column<ReceiptScenario>[] = [
   { key: "observed", label: "Observed", numeric: true, render: row => row.observed ?? "Not observed" },
 ];
 
-export function ReceiptView({ scenarios, residualViolations, hashes, verificationCommand, onDownload, downloadDisabledReason }: ReceiptViewProps) {
+export function ReceiptView({ scenarios, residualViolations, hashes, jsonExcerpt, verificationCommand, onDownload, downloadDisabledReason }: ReceiptViewProps) {
   return (
     <Panel title="Recovery receipt" eyebrow="Execution evidence" actions={
       <Button testId="download-receipt" variant="secondary" onClick={onDownload} disabledReason={downloadDisabledReason || (!onDownload ? "Receipt JSON is unavailable." : undefined)}>
@@ -55,10 +56,13 @@ export function ReceiptView({ scenarios, residualViolations, hashes, verificatio
         </div>
         <Disclosure summary="Evidence hashes" open>
           {hashes.length === 0 && <p className="empty">No hashes in this receipt.</p>}
-          <dl className="hashes">{hashes.map(hash => <div key={hash.label}><dt>{hash.label}</dt>
+          <dl className="hashes code-card">{hashes.map(hash => <div key={hash.label}><dt>{hash.label}</dt>
             <dd><code data-testid={hash.testId}>{hash.value}</code><CopyHash {...hash} /></dd></div>)}</dl>
         </Disclosure>
-        <div><h3 className="group-title"><Terminal size={16} aria-hidden="true" />Verification command</h3>
+        <Disclosure summary="Receipt JSON excerpt">
+          <div className="code-card"><h3 className="code-label">Receipt JSON excerpt</h3><pre className="command"><code>{jsonExcerpt}</code></pre></div>
+        </Disclosure>
+        <div className="code-card"><h3 className="code-label">Verification command</h3>
           {verificationCommand ? <pre className="command"><code>{verificationCommand}</code></pre> :
             <p className="empty">No verification command available.</p>}
         </div>

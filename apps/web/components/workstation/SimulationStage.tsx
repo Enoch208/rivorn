@@ -18,7 +18,7 @@ interface Props {
 function ApprovedOrders({ prepared, pending, onSimulate }: Omit<Props, "evidence">) {
   const { plan } = prepared.response;
   const seconds = usePlanExpiry(plan.expiresAtMs);
-  return <Panel title="Approved order set" eyebrow={plan.id}>
+  return <Panel title="Approved order set" eyebrow={<code className="identifier">{plan.id}</code>}>
     <div className="flow">
       <ActionTable actions={plan.actions} snapshot={prepared.inputs.snapshot} />
       <p className="helper">Check each order separately against the live Phoenix program. The RPC simulates unsigned orders without broadcasting them.</p>
@@ -35,7 +35,7 @@ function ApprovedOrders({ prepared, pending, onSimulate }: Omit<Props, "evidence
 
 export function SimulationStage({ prepared, evidence, pending, onSimulate }: Props) {
   if (!evidence) return <ApprovedOrders prepared={prepared} pending={pending} onSimulate={onSimulate} />;
-  return <Panel title="Order simulation results" eyebrow={prepared.response.plan.id}>
+  return <Panel title="Order simulation results" eyebrow={<code className="identifier">{prepared.response.plan.id}</code>}>
     <p>Accepted means Phoenix would accept the order against the mainnet state at its displayed slot. Each order was simulated independently.
       No orders were executed. Later fills can differ.</p>
     <p className="helper">Positions before simulation are from Phoenix account snapshot slot {evidence.snapshotSlot}.</p>
@@ -57,7 +57,7 @@ export function SimulationStage({ prepared, evidence, pending, onSimulate }: Pro
         </div>
         <p className="helper">Solana mainnet simulateTransaction · unsigned · not broadcast · slot {order.slot}</p>
         <Disclosure summary={order.symbol + " program log excerpt"}>
-          {order.logs.length ? <pre className="command">{order.logs.join("\n")}</pre> : <p className="helper">The RPC returned no logs.</p>}
+          {order.logs.length ? <div className="code-card"><p className="code-label">Program log</p><pre className="command">{order.logs.join("\n")}</pre></div> : <p className="helper">The RPC returned no logs.</p>}
         </Disclosure>
       </li>;
     })}</ol>

@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/ui/Disclosure";
 import { StatusChip } from "@/components/ui/StatusChip";
 
 const outcomes = {
@@ -16,11 +17,14 @@ export interface SolverStatusCalloutProps {
 
 export function SolverStatusCallout({ status, reasons, searchMetadata }: SolverStatusCalloutProps) {
   const { title, body, tone } = outcomes[status];
-  return (
-    <section className="solver-callout" aria-live="polite">
-      <span data-testid="plan-status"><StatusChip tone={tone}>{status}</StatusChip></span><h2>{title}</h2><p>{body}</p>
-      {reasons.length > 0 && <ul className="reason-list">{reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>}
+  return <section className="solver-callout" aria-live="polite">
+    <div className="solver-heading"><h2>{title}</h2>
+      <span data-testid="plan-status"><StatusChip tone={tone}>{status}</StatusChip></span></div>
+    <p>{body}</p>
+    {reasons.length > 0 && tone === "uncertain" && <ul className="reason-list">{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
+    <Disclosure summary="Search details">
+      {tone !== "uncertain" && reasons.length > 0 && <p className="helper mono">{reasons.join(" · ")}</p>}
       <p className="helper mono">{searchMetadata}</p>
-    </section>
-  );
+    </Disclosure>
+  </section>;
 }

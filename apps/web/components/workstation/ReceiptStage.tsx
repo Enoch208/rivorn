@@ -62,7 +62,14 @@ export function ReceiptStage({ receipt }: { readonly receipt: Receipt }) {
     (inputs.scenarios.find(row => row.id === s.scenarioId)?.label ?? s.scenarioId) + " does not meet the selected policy.");
   const complete = inputs.scenarios.every(s => execution.observedAfter.some(row => row.scenarioId === s.id));
   return <>
-    <ReceiptView scenarios={rows.map(row => ({ ...row, before: value(row.before) ?? "Unavailable", projected: value(row.projected), observed: value(row.observed) }))}
+    <ReceiptView jsonExcerpt={JSON.stringify({
+      schemaVersion: receipt.schemaVersion, receiptId: receipt.receiptId,
+      execution: {
+        planId: execution.planId, environment: execution.environment, status: execution.status,
+        observedGrossReducedAtoms: execution.observedGrossReducedAtoms, observedFeeAtoms: execution.observedFeeAtoms,
+        observedMeetsPolicy: execution.observedMeetsPolicy,
+      },
+    }, null, 2)} scenarios={rows.map(row => ({ ...row, before: value(row.before) ?? "Unavailable", projected: value(row.projected), observed: value(row.observed) }))}
       residualViolations={complete || violations.length ? violations : null} hashes={hashes} verificationCommand={receipt.verification.command} onDownload={() => download(receipt)} />
     <SurplusChart scenarios={rows} bufferAtoms={toBig(inputs.policy.minStressBufferAtoms)} />
     <Panel title="Server replay" actions={<Button testId="verify-receipt" onClick={verify} loading={pending}>Verify receipt (server replay)</Button>}>

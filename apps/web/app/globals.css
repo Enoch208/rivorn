@@ -3,6 +3,7 @@
 @import "./styles/frame.css";
 @import "./styles/landing.css";
 @import "./styles/workstation.css";
+@import "./styles/portfolio.css";
 
 @theme static {
   --color-page: #0c0c0b;
