@@ -1,12 +1,12 @@
 import { type PlanRequest, type Policy, type Scenario } from "@rivorn/risk-core";
 import { deepBook, teachingEvaluator, teachingPosition, usd } from "./teaching-model";
 
-export const PRD_SCENARIOS: Scenario[] = [
+export const TEACHING_SCENARIOS: Scenario[] = [
   { id: "scenario-a", label: "SOL -10%, BTC -2%", shockBpsBySymbol: { SOL: -1_000, BTC: -200 } },
   { id: "scenario-b", label: "SOL -2%, BTC -6%", shockBpsBySymbol: { SOL: -200, BTC: -600 } },
 ];
 
-export const PRD_POLICY: Policy = {
+export const TEACHING_POLICY: Policy = {
   minStressBufferAtoms: usd(150).toString(),
   maxGrossReductionBps: 10_000,
   maxSlippageBps: 100,
@@ -14,8 +14,8 @@ export const PRD_POLICY: Policy = {
   lockedSymbols: [],
 };
 
-export const prdRequest = (overrides: Partial<PlanRequest> = {}): PlanRequest => {
-  const scenarios = overrides.scenarios ?? PRD_SCENARIOS;
+export const teachingRequest = (overrides: Partial<PlanRequest> = {}): PlanRequest => {
+  const scenarios = overrides.scenarios ?? TEACHING_SCENARIOS;
   const account = {
     collateralAtoms: usd(1_500),
     positions: [
@@ -27,7 +27,7 @@ export const prdRequest = (overrides: Partial<PlanRequest> = {}): PlanRequest =>
   return {
     positions: [teachingPosition("SOL", 10_000n), teachingPosition("BTC", 10_000n)],
     books: [deepBook("SOL"), deepBook("BTC")],
-    policy: PRD_POLICY,
+    policy: TEACHING_POLICY,
     evaluate: teachingEvaluator(account, scenarios),
     rules: { permittedRiskTiers: ["safe"] },
     dataIssue: null,
