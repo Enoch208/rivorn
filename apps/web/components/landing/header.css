@@ -1,0 +1,36 @@
+.lp-header { position: fixed; inset: 0 0 auto; z-index: 20; pointer-events: none; }
+.lp-header-inner {
+  position: relative; height: 64px; width: min(1400px, calc(100% - 2 * var(--outer))); margin-inline: auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.lp-brand { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--color-bright); }
+.lp-brand span { font: 600 32px/1 var(--font-serif); letter-spacing: -.055em; padding-top: 3px; }
+.lp-brand img { border-radius: 6px; }
+.lp-header :is(.lp-brand, .lp-menu, nav) { pointer-events: auto; }
+.lp-header .lp-brand { position: absolute; left: var(--inset); }
+.lp-header nav { display: flex; align-items: center; background: var(--color-page); border-radius: var(--radius-pill); }
+.lp-header nav > a:not(.lp-pill) { padding: 9px 16px; color: var(--color-ink); }
+.lp-header nav > a:not(.lp-pill):hover { color: var(--color-muted); }
+.lp-header .lp-pill { position: absolute; right: var(--inset); min-height: 32px; padding: 7px 14px; }
+.lp-header[data-compact="true"] .lp-brand { display: none; }
+.lp-header[data-compact="true"] .lp-pill { position: static; margin-left: 4px; }
+.lp-menu { display: none; }
+@media (max-width: 1023px) and (min-width: 961px) {
+  .lp-header nav > a:not(.lp-pill) { padding-inline: 9px; }
+  .lp-header .lp-brand span { font-size: 28px; }
+}
+@media (max-width: 960px) {
+  .lp-header { transition: transform .4s var(--ease-workspace); background: var(--color-page); }
+  .lp-header[data-hidden="true"]:not(:focus-within) { transform: translateY(-105%); }
+  .lp-header[data-compact="true"] .lp-brand { display: inline-flex; }
+  .lp-header .lp-brand span { font-size: 30px; }
+  .lp-header .lp-brand img { width: 28px; height: 28px; }
+  .lp-menu { display: grid; place-items: center; position: absolute; right: var(--inset); width: 44px; height: 44px; color: var(--color-secondary); }
+  .lp-header nav { display: none; }
+  .lp-header[data-open="true"] nav {
+    display: flex; position: absolute; top: 100%; right: 0; left: 0; align-items: stretch; flex-direction: column;
+    border: 1px solid var(--color-border); border-radius: 0; padding: 8px 18px 20px; background: var(--color-page);
+  }
+  .lp-header nav > a:not(.lp-pill) { padding: 15px 2px; border-bottom: 1px solid var(--color-rule); }
+  .lp-header nav .lp-pill, .lp-header[data-compact="true"] .lp-pill { position: static; margin: 16px 0 0; }
+}

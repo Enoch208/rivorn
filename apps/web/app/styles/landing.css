@@ -1,0 +1,101 @@
+@import "../../components/landing/header.css";
+@import "../../components/landing/how.css";
+@import "../../components/landing/compare.css";
+@import "../../components/landing/sections.css";
+
+.landing {
+  --outer: 20px;
+  --inset: clamp(24px, 2.78vw, 40px);
+  --section-space: 84px;
+  background: var(--color-page);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.lp-shell { width: min(1400px, calc(100% - 2 * var(--outer))); margin-inline: auto; }
+.lp-inset { padding-inline: var(--inset); }
+.lp-section { padding-block: var(--section-space); }
+.lp-border { border-top: 1px solid var(--color-border); }
+.landing :is(section, form)[id] { scroll-margin-top: 64px; }
+.landing h1, .landing h2, .lp-step-text h3, .lp-strategy h3 {
+  color: var(--color-bright); font-family: var(--font-serif); font-weight: 300; letter-spacing: -.04em;
+}
+.landing h1 { font-size: 72px; line-height: 1; letter-spacing: -.02em; }
+.lp-hero h1 { position: relative; top: .08em; }
+.landing h2 { font-size: 40px; line-height: 1.1; }
+.lp-lead { color: var(--color-secondary); font-size: 20px; font-weight: 300; line-height: 1.4; }
+.lp-mono, .lp-pill, .lp-header nav, .lp-data-label, .lp-code-head, .lp-card-toggle, .lp-footer h2 {
+  font: 400 12px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.lp-pill {
+  display: inline-flex; width: fit-content; min-height: 40px; align-items: center; justify-content: center;
+  gap: 7px; padding: 8px 19px; border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+  background: var(--color-page); color: var(--color-ink); text-align: center; white-space: nowrap;
+  transition: background-color .2s, border-color .2s;
+}
+.lp-pill:hover { border-color: var(--color-muted); background: var(--color-raised); }
+.lp-primary { background: var(--color-action); color: var(--color-action-ink); border-color: transparent; }
+.lp-primary:hover { background: var(--color-bright); border-color: transparent; }
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.lp-skip { position: fixed; z-index: 100; top: 8px; left: 8px; transform: translateY(-160%); }
+.lp-skip:focus-visible { transform: none; }
+.lp-hero { position: relative; display: flex; align-items: start; justify-content: end; flex-direction: column; min-height: 518px; padding-block: 145px 40px; }
+.lp-hero .lp-lead { max-width: 645px; margin-block: 18px 24px; }
+.lp-hero .lp-lead span { color: var(--color-muted); }
+.lp-jump { position: absolute; right: var(--inset); bottom: 40px; display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); font-size: 13px; }
+.lp-jump i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-secondary); }
+.lp-jump svg { color: var(--color-muted); }
+.lp-jump:hover svg, .lp-route-grid a:hover svg { transform: translateX(3px); }
+.lp-jump svg, .lp-route-grid svg { transition: transform .4s var(--ease-workspace); }
+.lp-glyphs { display: block; width: 100%; height: 254px; border-top: 1px solid var(--color-border); }
+.lp-market-grid {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(64px, auto);
+  border-inline: 1px solid var(--color-border); grid-auto-flow: row dense;
+}
+.lp-market-grid > * {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  border-right: 1px dashed var(--color-border); border-bottom: 1px dashed var(--color-border); padding: 8px; text-align: center;
+}
+.landing .lp-market-grid h2 {
+  grid-column: 3 / 5; grid-row: 1; display: flex; flex-direction: row; flex-wrap: wrap; gap: 0 .55em;
+  font: 400 14px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted);
+}
+.lp-market-grid h2 span { color: var(--color-ink); }
+.lp-market-grid > :nth-child(n+6) { border-bottom: 0; }
+.lp-market-grid > :is(:nth-child(5), :last-child) { border-right: 0; }
+.lp-market-grid strong { font: 400 16px/1.3 var(--font-mono); color: var(--color-secondary); }
+.lp-market-grid :is(.lp-slot,.lp-market-time) strong { font-size: 13px; }
+.lp-data-label { font-size: 10px; line-height: 14px; color: var(--color-muted); }
+.lp-market-fact { color: var(--color-secondary); text-wrap: balance; }
+.lp-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lp-section-copy { padding: var(--section-space) clamp(30px, 4vw, 58px) var(--section-space) var(--inset); }
+.lp-photo { position: relative; isolation: isolate; display: grid; place-items: center; }
+.lp-photo > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.lp-text-link { display: inline-flex; gap: 8px; align-items: center; color: var(--color-secondary); font-size: 13px; }
+.lp-text-link:hover, .lp-footer nav a:hover { color: var(--color-bright); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1000px) {
+  .lp-jump { display: none; }
+}
+@media (max-width: 800px) {
+  .landing { --outer: 8px; --inset: 20px; --section-space: 48px; }
+  .landing h1 { font-size: clamp(33px, 7.9vw, 52px); line-height: .99; }
+  .landing h2 { font-size: 30px; line-height: 1.05; }
+  .lp-lead { font-size: 17px; line-height: 1.48; }
+  .lp-hero { min-height: max(480px, 63.5svh); padding-block: 124px 20px; }
+  .lp-hero .lp-lead { max-width: 540px; margin-block: 16px; }
+  .lp-hero .lp-lead span { display: block; }
+  .lp-pill { min-height: 32px; padding: 6px 13px; letter-spacing: .025em; }
+  .lp-actions { gap: 10px; }
+  .lp-hero .lp-pill { font-size: 11px; padding-inline: 10px; }
+  .lp-glyphs { height: 180px; }
+  .lp-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing .lp-market-grid h2 { grid-column: 1 / -1; border-right: 0; }
+  .lp-market-grid > :nth-child(n+2) { border-right: 1px dashed var(--color-border); border-bottom: 1px dashed var(--color-border); }
+  .lp-market-grid > :nth-child(odd) { border-right: 0; }
+  .lp-market-grid > :nth-last-child(-n+2) { border-bottom: 0; }
+  .lp-split { grid-template-columns: minmax(0, 1fr); }
+  .lp-section-copy { padding: var(--section-space) var(--inset); }
+}
+@media (max-width: 370px) {
+  .lp-actions { gap: 8px; }
+  .lp-actions .lp-pill { font-size: 10px; padding-inline: 10px; }
+}

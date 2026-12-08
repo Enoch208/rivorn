@@ -1,7 +1,7 @@
 @import "tailwindcss" source("../");
 @import "./styles/controls.css";
 @import "./styles/frame.css";
-@import "./styles/entry.css";
+@import "./styles/landing.css";
 @import "./styles/workstation.css";
 
 @theme static {
