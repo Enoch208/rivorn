@@ -6,7 +6,7 @@ Risk understood. Exposure controlled.
 
 A trader running a cross-margin book on Phoenix perpetuals sees one stress scenario push the account below maintenance margin. Trimming every position by the same percentage also cuts the hedges. Closing the largest position first can overshoot the buffer. Rivorn takes the trader's stress buffer, price shocks and position locks, searches reduce-only plans with the Phoenix margin calculator, and compares its smallest cut in the searched grid with both manual approaches and with holding the account unchanged. It runs the approved orders against the real Phoenix program binaries, reconciles the fills and writes a receipt anyone can replay.
 
-**Live app:** https://rivorn.vercel.app (recovery lab with execution, plus read-only inspection of any Phoenix mainnet account)
+**Live app:** https://rivorn.vercel.app (recovery lab with execution on Phoenix program binaries, plus any Phoenix mainnet account: breaking point, plan and an unsigned mainnet simulation of the plan's orders)
 
 Everything in this repository was built during the Solana Perpetuals and Prediction Markets hackathon, December 2026.
 
@@ -40,6 +40,21 @@ Lock SOL and recompute: Rivorn sells 0.816 BTC and buys back 1.6 ETH ($40,697.20
 
 Median reduction saved against pro-rata where both are feasible: 38.81% (range 0% to 60.76%). Closing largest first meets 32 of the 36 policies. Rivorn cuts less exposure in each of those 32. Full table: `benchmarks/policy-sweep.json`.
 
+## On a real mainnet account
+
+**Try a live mainnet account** on the entry page opens a real Phoenix account (or paste any authority). Rivorn reads it from Phoenix mainnet, finds the smallest adverse move that puts it below maintenance margin (1% steps, longs down and shorts up, Phoenix margin calculator), and presets the stress there. The plan then runs the same four-way comparison, and its reduce-only orders are compiled with the same builder as the lab and run through Solana mainnet `simulateTransaction`: unsigned, one order per transaction, never broadcast.
+
+Recorded on 8 December 2026 at 12:38 UTC, account `EfMw…SKne`, snapshot slot 478994618, short 2,586.87 SOL. A 21% SOL rise keeps it above maintenance margin; 22% does not. With a $0 buffer at that move:
+
+| Strategy | Exposure cut | Modeled cost | Worst stressed surplus | Meets buffer |
+| --- | ---: | ---: | ---: | --- |
+| Rivorn: buy back 77.60 SOL | **$4,680.83** | $4.58 | $148.84 | Yes |
+| Pro-rata (one position, same order) | $4,680.83 | $4.58 | $148.84 | Yes |
+| Close largest first: close the SOL short | $156,040.00 | $196.34 | $36,940.17 | Yes |
+| Do nothing | $0.00 | $0.00 | -$990.54 | No |
+
+Mainnet simulation of Rivorn's order at slot 478994632: the Phoenix program accepted it, 115,308 compute units, and the decoded trader account shows the short going from 2,586.87 to 2,509.27 SOL. `pnpm live:simulate <authority>` reproduces this for any supported account; live accounts trade, so the numbers move with them.
+
 ## Judge path (about two minutes)
 
 1. Open https://rivorn.vercel.app and choose **Try recovery lab**. The portfolio loads from a LiteSVM instance running Phoenix's deployed mainnet programs.
@@ -49,14 +64,14 @@ Median reduction saved against pro-rata where both are feasible: 38.81% (range 0
 5. **Execute** shows each order's fills from Phoenix events, position before and after, and the observed scenario surplus beside the projection. Pick **Top of book pulled (adverse move)** on a fresh plan to see the program refuse the second order and the run end `PARTIAL`.
 6. **Receipt**: download the JSON, then **Verify receipt (server replay)**. The server rebuilds the sandbox from pinned inputs, re-plans, re-executes and passes 13 checks.
 
-To try a real account, paste a Phoenix authority address on the entry page. Rivorn reads its cross-margin subaccount from Phoenix mainnet, read-only, and plans against it. It never signs or sends a mainnet transaction.
+To try a real account, choose **Try a live mainnet account** or paste a Phoenix authority address. Rivorn reads its cross-margin subaccount from Phoenix mainnet, presets the stress at its breaking point and plans against it. It never signs or sends a mainnet transaction; the plan's orders are checked with an unsigned `simulateTransaction`.
 
 ## Architecture
 
 ```
 apps/web                 Next.js 16 workstation and API routes (Node runtime)
 packages/risk-core       Pure solver, manual comparisons, full-close baseline and plan schema.
-packages/phoenix-adapter Rise SDK margin evaluator, market capture, live account reader, order builder, instruction inspection
+packages/phoenix-adapter Rise SDK margin evaluator, market capture, live account reader, order builder, instruction inspection, mainnet order simulation
 packages/sandbox         Fixture exchange on Phoenix program binaries in LiteSVM, execution, reconciliation, receipt replay
 packages/receipts        Execution and receipt schemas, canonical hashing, integrity checks
 packages/shared          bigint money, canonical JSON, formatting
@@ -115,13 +130,13 @@ One measured pass of the API flow against the deployed app (Vercel, Node runtime
 
 ## Tests
 
-- `pnpm test`: 61 tests in 9 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
+- `pnpm test`: 75 tests in 11 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), breaking point (5), mainnet order simulation requests and results (9), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
 - `pnpm e2e`: 4 Playwright tests in Chromium. The entry page's recorded result matches the live solver's headline; the judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (4/4 passed).
 - Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
 ## Honest limits
 
-Execution is local: Phoenix program binaries in LiteSVM with fixture actors and test collateral. Live accounts are read-only and are never executed against. Scenarios are deterministic sensitivity analyses, not forecasts. The solver's answer is the minimum of a 5% grid with 1% refinement, not of every possible order size. The lab's order book is a captured snapshot mirrored by one maker. Details in [docs/limitations.md](docs/limitations.md).
+Execution is local: Phoenix program binaries in LiteSVM with fixture actors and test collateral. Live accounts are read-only: their orders are simulated on mainnet, unsigned, never executed. Scenarios are deterministic sensitivity analyses, not forecasts. The solver's answer is the minimum of a 5% grid with 1% refinement, not of every possible order size. The lab's order book is a captured snapshot mirrored by one maker. Details in [docs/limitations.md](docs/limitations.md).
 
 ## Setup
 

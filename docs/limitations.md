@@ -5,7 +5,8 @@ What Rivorn does not do, and where its numbers come from.
 ## Execution
 
 - Orders execute on Phoenix program binaries in LiteSVM (local): the Eternal, Ember, Hawkeye and Flight programs dumped from Solana mainnet, run in an in-process VM with fixture actors and test collateral. Nothing is sent to Solana mainnet or devnet.
-- Live accounts are read-only. Rivorn reads the account, plans against it and shows the plan. It never compiles, signs or sends a mainnet transaction, and no endpoint accepts a private key.
+- Live accounts are read-only. Rivorn reads the account, plans against it and compiles the plan's reduce-only orders only to run them through Solana mainnet `simulateTransaction` with signature verification off. Nothing is signed or broadcast, and no endpoint accepts a private key.
+- A mainnet simulation shows that the Phoenix program would accept each order against the state at the simulated slot. It is not an execution: each order is simulated on its own, and the book and account can change before any real order lands.
 - Each reduction is one reduce-only `PlaceMarketOrder` with a price limit from the slippage policy and a minimum fill equal to the full size. Rivorn does not rest limit orders, split orders over time or route across venues.
 - Orders are sent one at a time. If the program rejects one, the rest are not sent and the run ends `PARTIAL` with the reason. Rivorn does not retry or re-plan automatically.
 
@@ -34,6 +35,8 @@ What Rivorn does not do, and where its numbers come from.
 
 - Only the cross-margin subaccount at index 0 is read. Isolated subaccounts are not planned.
 - Planning uses the account snapshot, the market configs, latest mark prices and the top 24 book levels read at inspection time. Data older than 120 seconds is refused as `STALE_DATA`, and a plan expires 120 seconds after it is created.
+- The live stress preset is the smallest adverse move, in 1% steps up to 90%, that puts the account below maintenance margin. Every held market moves against the position by the same percentage; correlated or uneven moves need the stress editor.
+- The live planner supports at most three positions; larger accounts are reported as unsupported.
 - Trader-specific taker fee overrides from the account are applied. Positions in markets the SDK cannot price are reported as unsupported.
 
 ## Reproducibility
