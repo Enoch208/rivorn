@@ -29,6 +29,9 @@ importers:
       '@rivorn/shared':
         specifier: workspace:*
         version: link:packages/shared
+      '@solana/kit':
+        specifier: 8.6.0
+        version: 8.6.0(typescript@5.9.3)
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4

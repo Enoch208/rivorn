@@ -7,5 +7,6 @@ export * from "./live-account";
 export * from "./orders";
 export * from "./planning";
 export * from "./schemas";
+export * from "./simulate";
 export * from "./snapshot";
 export * from "./support";
