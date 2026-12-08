@@ -42,7 +42,7 @@ Median reduction saved against pro-rata where both are feasible: 38.81% (range 0
 
 ## On a real mainnet account
 
-**Try a live mainnet account** on the entry page opens a real Phoenix account (or paste any authority). Rivorn reads it from Phoenix mainnet, finds the smallest adverse move that puts it below maintenance margin (1% steps, longs down and shorts up, Phoenix margin calculator), and presets the stress there. The plan then runs the same four-way comparison, and its reduce-only orders are compiled with the same builder as the lab and run through Solana mainnet `simulateTransaction`: unsigned, one order per transaction, never broadcast.
+**Try a live account** on the entry page opens a real Phoenix account (or paste any authority). Rivorn reads it from Phoenix mainnet, finds the smallest adverse move that puts it below maintenance margin (1% steps, longs down and shorts up, Phoenix margin calculator), and presets the stress there. The plan then runs the same four-way comparison, and its reduce-only orders are compiled with the same builder as the lab and run through Solana mainnet `simulateTransaction`: unsigned, one order per transaction, never broadcast.
 
 Recorded on 8 December 2026 at 12:38 UTC, account `EfMw…SKne`, snapshot slot 478994618, short 2,586.87 SOL. A 21% SOL rise keeps it above maintenance margin; 22% does not. With a $0 buffer at that move:
 
@@ -57,14 +57,14 @@ Mainnet simulation of Rivorn's order at slot 478994632: the Phoenix program acce
 
 ## Judge path (about three minutes)
 
-1. Open https://rivorn.vercel.app and choose **Try recovery lab**. The portfolio loads from a LiteSVM instance running Phoenix's deployed mainnet programs.
+1. Open https://rivorn.vercel.app and choose **Open recovery lab**. The portfolio loads from a LiteSVM instance running Phoenix's deployed mainnet programs.
 2. **Set stress scenarios**, then **Generate recovery plan**. Read the headline: same constraint, $16,830.70 less exposure cut than pro-rata. The chart shows each scenario before and projected, with its margin tier in words.
 3. Lock **SOL** and press **Recompute**. Rivorn moves the cut to BTC and ETH; pro-rata reports no feasible trim. Lock **BTC** as well: no feasible plan found in the searched grid. Release both locks and recompute.
 4. **Review order set**: the exact `PlaceMarketOrder` instructions, decoded packets (reduce-only flag, price limit, minimum fill), account checks and a plan expiry timer. Tick the approval box and **Approve order set**.
 5. **Execute** shows each order's fills from Phoenix events, position before and after, and the observed scenario surplus beside the projection. Pick **Top of book pulled (adverse move)** on a fresh plan to see the program refuse the second order and the run end `PARTIAL`.
 6. **Receipt**: download the JSON, then **Verify receipt (server replay)**. The server rebuilds the sandbox from pinned inputs, re-plans, re-executes and passes 13 checks.
 
-7. Back on the entry page, choose **Try a live mainnet account** (or paste a Phoenix authority). It opens the first verified example account that currently holds positions, shows the move that breaks it, and presets the stress there. Generate the plan, review and approve it, then **Simulate on Solana mainnet**: each order shows the Phoenix program's verdict, slot, compute units and the position before and after. Nothing is signed or sent.
+7. Back on the entry page, choose **Try a live account** (or paste a Phoenix authority). It opens the first verified example account that currently holds positions, shows the move that breaks it, and presets the stress there. Generate the plan, review and approve it, then **Simulate on Solana mainnet**: each order shows the Phoenix program's verdict, slot, compute units and the position before and after. Nothing is signed or sent.
 
 ## Architecture
 
