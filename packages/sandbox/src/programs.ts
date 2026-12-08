@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { type SdkLocalnetProgramPaths, resolveSdkLocalnetProgramPaths } from "@ellipsis-labs/rise/litesvm";
 import { z } from "zod";
 
@@ -22,8 +22,24 @@ export const ProgramManifestSchema = z.object({
 export type ProgramManifest = z.infer<typeof ProgramManifestSchema>;
 export type PinnedProgram = z.infer<typeof PinnedProgramSchema>;
 
-export const REPO_ROOT = resolve(import.meta.dirname, "../../..");
-export const PINNED_MANIFEST_PATH = resolve(REPO_ROOT, "fixtures/phoenix-programs.json");
+const MARKER = "fixtures/phoenix-programs.json";
+
+export const findRepoRoot = (start: string = process.env.RIVORN_ROOT ?? process.cwd()): string => {
+  let current = resolve(start);
+  for (;;) {
+    if (existsSync(resolve(current, MARKER))) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      throw new Error(`could not find ${MARKER} above ${start}; set RIVORN_ROOT to the repository root`);
+    }
+    current = parent;
+  }
+};
+
+export const REPO_ROOT = findRepoRoot();
+export const PINNED_MANIFEST_PATH = resolve(REPO_ROOT, MARKER);
 export const DEFAULT_PROGRAMS_DIR = resolve(REPO_ROOT, ".phoenix-programs");
 
 export const loadPinnedManifest = (path: string = PINNED_MANIFEST_PATH): ProgramManifest =>
