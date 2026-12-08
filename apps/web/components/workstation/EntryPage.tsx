@@ -8,7 +8,6 @@ import { LiveMarketStrip } from "@/components/workstation/LiveMarketStrip";
 import { RecordedResultStrip } from "@/components/workstation/RecordedResultStrip";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { InspectRequestSchema } from "@/lib/contracts";
-import { LIVE_EXAMPLE } from "@/lib/live-example";
 import type { RecordedResult } from "@/lib/recorded";
 
 export function EntryPage({ recorded }: { readonly recorded: RecordedResult }) {
@@ -21,7 +20,7 @@ export function EntryPage({ recorded }: { readonly recorded: RecordedResult }) {
       <EntryHero authority={authority} onAuthorityChange={setAuthority}
         authorityError={authority.trim() && !input.success ? "Enter a base58 authority of 32 to 44 characters." : undefined}
         onTryLab={() => router.push("/lab")}
-        onInspect={inspect} onTryLive={() => inspect(LIVE_EXAMPLE.authority)}
+        onInspect={inspect} onTryLive={() => router.push("/inspect?example=1")}
         recorded={<RecordedResultStrip result={recorded} />}
         marketStrip={<LiveMarketStrip />} />
     </AppFrame>

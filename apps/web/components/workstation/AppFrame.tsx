@@ -3,7 +3,8 @@ import { BriefcaseBusiness, Activity, SlidersHorizontal, ClipboardList, Terminal
 import { Stepper, type StageState } from "@/components/ui/Stepper";
 
 export const stageNames = ["Portfolio", "Stress", "Plan", "Review", "Execute", "Receipt"] as const;
-export type StageName = typeof stageNames[number];
+export const liveStageNames = ["Portfolio", "Stress", "Plan", "Review", "Simulate"] as const;
+export type StageName = typeof stageNames[number] | typeof liveStageNames[number];
 
 export interface AppFrameProps {
   readonly children: ReactNode;
@@ -13,13 +14,15 @@ export interface AppFrameProps {
   readonly blocked?: Readonly<Partial<Record<StageName, string>>>;
   readonly busyReason?: string;
   readonly furthestStage?: number;
+  readonly live?: boolean;
 }
 
 const stageIcons = [BriefcaseBusiness, Activity, SlidersHorizontal, ClipboardList, Terminal, ReceiptText] as const;
 
-export function AppFrame({ children, environmentBadge, currentStage, furthestStage, onStageChange, blocked, busyReason }: AppFrameProps) {
-  const furthest = furthestStage ?? stageNames.indexOf(currentStage);
-  const stages = stageNames.map((label, index) => {
+export function AppFrame({ children, environmentBadge, currentStage, furthestStage, onStageChange, blocked, busyReason, live }: AppFrameProps) {
+  const names: readonly StageName[] = live ? liveStageNames : stageNames;
+  const furthest = furthestStage ?? names.indexOf(currentStage);
+  const stages = names.map((label, index) => {
     const Icon = stageIcons[index];
     const state: StageState = label === currentStage ? "current" : blocked?.[label] ? "blocked" : index < furthest ? "done" : "upcoming";
     return { label, state, reason: busyReason || blocked?.[label], onSelect: onStageChange && (() => onStageChange(label)), icon: <Icon size={15} /> };
