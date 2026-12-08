@@ -4,7 +4,7 @@
 
 Risk understood. Exposure controlled.
 
-A trader running a cross-margin book on Phoenix perpetuals sees one stress scenario push the account below maintenance margin. The usual answer is to trim every position by the same percentage until the numbers look better. That cuts the hedges with the risk, and it usually cuts more than needed. Rivorn takes the trader's stress buffer, price shocks and position locks, searches reduce-only plans with the Phoenix margin calculator, and returns the plan with the least gross exposure cut that meets every selected scenario. It shows the pro-rata trim under the same snapshot, fees, book and policy next to it, runs the approved orders against the real Phoenix program binaries, reconciles the fills and writes a receipt anyone can replay.
+A trader running a cross-margin book on Phoenix perpetuals sees one stress scenario push the account below maintenance margin. Trimming every position by the same percentage also cuts the hedges. Closing the largest position first can overshoot the buffer. Rivorn takes the trader's stress buffer, price shocks and position locks, searches reduce-only plans with the Phoenix margin calculator, and compares its smallest cut in the searched grid with both manual approaches and with holding the account unchanged. It runs the approved orders against the real Phoenix program binaries, reconciles the fills and writes a receipt anyone can replay.
 
 **Live app:** https://rivorn.vercel.app (recovery lab with execution, plus read-only inspection of any Phoenix mainnet account)
 
@@ -16,15 +16,14 @@ Recovery lab account: $10,000 USDC collateral, long 1,000 SOL, long 1.2 BTC, sho
 
 Before any change, risk-off leaves -$1,293.59 of maintenance surplus (below maintenance margin) and ETH squeeze leaves $785.40 (below cancel-order margin).
 
-| Same snapshot, scenarios, fees, book and policy | Rivorn | Pro-rata trim | Close everything |
-| --- | ---: | ---: | ---: |
-| Orders | Sell 400 SOL, sell 0.06 BTC | Sell 30% of each position | Close all three |
-| Gross exposure cut (at mark) | **$26,471.30** | $43,302.00 | $144,340.00 |
-| Exposure kept | $117,868.70 | $101,038.00 | $0.00 |
-| Worst projected surplus | $2,006.29 | $2,057.58 | $9,858.16 |
-| Modeled cost (fees plus price below mark) | $11.60 | $19.55 | $81.75 |
+| Strategy | Reduce-only orders | Exposure cut at mark | Exposure kept | Modeled cost | Worst stressed surplus | Meets $2,000 buffer |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Rivorn | Sell 400 SOL and 0.06 BTC | **$26,471.30** | $117,868.70 | $11.60 | $2,006.29 | Yes |
+| Pro-rata trim | Reduce each position by 30% | $43,302.00 | $101,038.00 | $19.55 | $2,057.58 | Yes |
+| Close largest first | Sell all 1,000 SOL | $59,120.00 | $85,220.00 | $32.42 | $3,671.51 | Yes |
+| Do nothing | None | $0.00 | $144,340.00 | $0.00 | -$1,293.59 | No |
 
-Same risk constraint, $16,830.70 less exposure cut than pro-rata (38.86% less). Source: `pnpm lab:plan`, snapshot `0b2da420…6801b`.
+Rivorn keeps $32,648.70 more exposure than closing SOL first. It cuts $16,830.70 less than pro-rata (38.86% less). For scale, closing all three positions cuts $144,340.00 at a modeled cost of $81.75 and leaves $9,858.16 of worst stressed surplus. `pnpm lab:plan` and `pnpm lab:sweep` reproduce these figures from snapshot `0b2da420…6801b`.
 
 Lock SOL and recompute: Rivorn sells 0.816 BTC and buys back 1.6 ETH ($40,697.20 cut) and meets both scenarios. Pro-rata, trimming only BTC and ETH, finds no feasible trim at any 1% step: it cuts the ETH short, the position that gains in risk-off, at the same rate as BTC. Lock SOL and BTC: no feasible plan found in the searched grid, and the app says so.
 
@@ -39,7 +38,7 @@ Lock SOL and recompute: Rivorn sells 0.816 BTC and buys back 1.6 ETH ($40,697.20
 | Only Rivorn finds a plan (SOL locked, $2,000 to $3,000) | 3 |
 | No feasible plan in the searched grid for either | 2 |
 
-Median reduction saved against pro-rata where both are feasible: 38.81% (range 0% to 60.76%). Full table: `benchmarks/policy-sweep.json`.
+Median reduction saved against pro-rata where both are feasible: 38.81% (range 0% to 60.76%). Closing largest first meets 32 of the 36 policies. Rivorn cuts less exposure in each of those 32. Full table: `benchmarks/policy-sweep.json`.
 
 ## Judge path (about two minutes)
 
@@ -56,7 +55,7 @@ To try a real account, paste a Phoenix authority address on the entry page. Rivo
 
 ```
 apps/web                 Next.js 16 workstation and API routes (Node runtime)
-packages/risk-core       Pure solver, pro-rata and full-close baselines, plan schema. No protocol code.
+packages/risk-core       Pure solver, manual comparisons, full-close baseline and plan schema.
 packages/phoenix-adapter Rise SDK margin evaluator, market capture, live account reader, order builder, instruction inspection
 packages/sandbox         Fixture exchange on Phoenix program binaries in LiteSVM, execution, reconciliation, receipt replay
 packages/receipts        Execution and receipt schemas, canonical hashing, integrity checks
@@ -70,7 +69,7 @@ Every boundary is a zod schema. Money is `bigint` in native units (USDC atoms, b
 - **Evaluator.** Each candidate is scored with the Rise SDK margin calculator (`simulateMarginScenarios`): reductions as `fillPosition` actions at the book-walk price rounded against the trader plus the market's taker fee, shocks as `moveMarkPrice`. Surplus is effective collateral minus maintenance margin, both from the SDK.
 - **Constraint.** A plan qualifies when every selected scenario keeps surplus at or above the buffer, the SDK risk tier stays above the liquidation tiers, every fill stays inside the slippage limit on the captured book, and modeled cost stays under the cap. Orders are reduce-only and never flip a position.
 - **Search.** Every unlocked position gets 21 levels (0% to 100% in 5% steps). Candidates are ordered by gross exposure cut, then cost, order count and symbols, and evaluated in that order. The first feasible candidate is the minimum of the grid. A 1% refinement pass just below each winning level keeps the grid winner unless it finds a feasible candidate that ranks ahead of it. The plan records how many candidates were in the grid, how many were evaluated and why the search stopped.
-- **Baseline.** Pro-rata trims every unlocked position by the same percentage in 1% steps, scored by the same evaluator. Full close is shown for scale.
+- **Baselines.** Doing nothing uses the before-state surplus and margin tier in each scenario. Pro-rata trims unlocked positions in equal 1% steps. Close largest first takes whole unlocked positions in descending order of absolute notional at mark, with ties broken by symbol. It stops at the first set that meets the policy. If it runs out of positions or hits a limit, its row shows the last permitted set of closes and the reason it stopped. All four strategies use the same snapshot, shocks, order book, fees and policy.
 - **Statuses.** `NO_ACTION`, `FEASIBLE`, `NO_FEASIBLE_PLAN_FOUND`, `UNSUPPORTED`, `STALE_DATA`. An infeasible baseline is labelled as infeasible, never counted as a win.
 
 ## Execution evidence
@@ -116,7 +115,7 @@ One measured pass of the API flow against the deployed app (Vercel, Node runtime
 
 ## Tests
 
-- `pnpm test`: 48 tests in 8 files. Unit: solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
+- `pnpm test`: 61 tests in 9 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
 - `pnpm e2e`: 4 Playwright tests in Chromium. The entry page's recorded result matches the live solver's headline; the judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (4/4 passed).
 - Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
