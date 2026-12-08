@@ -22,7 +22,7 @@ function Instruction({ order }: { readonly order: CompiledOrder }) {
   const packet = order.inspection.find(check => check.id === "packet");
   return <section className="instruction flow">
     <h3 className="group-title">{order.symbol} · {order.side} · {order.instruction}</h3>
-    <dl className="review-metadata">
+    <dl className="review-metadata code-card">
       <div><dt>Program ID</dt><dd className="mono">{order.programId}</dd></div>
       <div><dt>Decoded packet</dt><dd className="mono">{packet?.detail || "Packet inspection unavailable."}</dd></div>
     </dl>
@@ -31,7 +31,7 @@ function Instruction({ order }: { readonly order: CompiledOrder }) {
         <code>{meta.address}</code><span>{meta.signer ? "Signer" : "Non-signer"} · {meta.writable ? "Writable" : "Read-only"}</span>
       </li>)}</ul>
     </Disclosure>
-    <Disclosure summary={order.inspectionPassed ? "Order inspection passed" : "Order inspection failed"} open>
+    <Disclosure summary={order.inspectionPassed ? "Order inspection passed" : "Order inspection failed"} open={!order.inspectionPassed}>
       <CheckList checks={order.inspection} />
     </Disclosure>
   </section>;
@@ -64,18 +64,20 @@ export function OrderReview({ workspace, prepared, completed, onApprove, onRecom
       <ActionTable snapshot={prepared.inputs.snapshot} actions={plan.actions} />
       <p className="helper">{live ? "Approval allows an unsigned simulation of these exact sizes and price limits. Each order is checked independently." : ordersNote}</p>
       {orders.map(order => <Instruction key={order.index} order={order} />)}
-      {!live && <div><h3 className="group-title">Market at send time</h3>
-        <fieldset disabled={Boolean(reason)}><SegmentedControl<MarketCondition> label="Market at send time" options={conditions} value={condition}
-          onChange={value => { setConfirmed(false); setCondition(value); }} /></fieldset>
-      </div>}
-      <label className="confirmation"><input data-testid="approve-confirm" type="checkbox" checked={confirmed} disabled={Boolean(reason)}
-        onChange={event => setConfirmed(event.target.checked)} />{live ? "I approve this exact reduce-only order set for mainnet simulation"
-          : "I approve this exact reduce-only order set in the local sandbox"}</label>
-      <div className="actions">
-        <Button testId="approve" onClick={() => onApprove(confirmed, condition)} disabledReason={reason ?? (!confirmed ? "Confirm the exact order set to approve." : undefined)}>
-          Approve order set
-        </Button>
-        {(!seconds || completed) && <Button testId="recompute" variant="secondary" onClick={onRecompute}>Recompute</Button>}
+      <div className="approval-box flow">
+        {!live && <div><h3 className="group-title">Market at send time</h3>
+          <fieldset disabled={Boolean(reason)}><SegmentedControl<MarketCondition> label="Market at send time" options={conditions} value={condition}
+            onChange={value => { setConfirmed(false); setCondition(value); }} /></fieldset>
+        </div>}
+        <label className="confirmation"><input data-testid="approve-confirm" type="checkbox" checked={confirmed} disabled={Boolean(reason)}
+          onChange={event => setConfirmed(event.target.checked)} />{live ? "I approve this exact reduce-only order set for mainnet simulation"
+            : "I approve this exact reduce-only order set in the local sandbox"}</label>
+        <div className="actions">
+          <Button testId="approve" onClick={() => onApprove(confirmed, condition)} disabledReason={reason ?? (!confirmed ? "Confirm the exact order set to approve." : undefined)}>
+            Approve order set
+          </Button>
+          {(!seconds || completed) && <Button testId="recompute" variant="secondary" onClick={onRecompute}>Recompute</Button>}
+        </div>
       </div>
     </div>
   </Panel>;

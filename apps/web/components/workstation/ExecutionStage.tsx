@@ -1,4 +1,5 @@
 import type { ExecutionResult } from "@rivorn/receipts";
+import { Metric } from "@/components/ui/Metric";
 import { Panel } from "@/components/ui/Panel";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { usd } from "@/lib/client/format";
@@ -11,9 +12,11 @@ export function ExecutionStage({ prepared, execution }: { readonly prepared: Pla
   return <>
     <Panel title="Execution result" actions={<span data-testid="execution-status"><StatusChip tone={execution.status === "COMPLETED" ? "meets" : "uncertain"}>{execution.status}</StatusChip></span>}>
       <p>{execution.reasonCodes.join(" · ") || "No execution reason codes returned."}</p>
+      <div className="execution-metrics">
+        <Metric label="Observed exposure reduced" value={usd(execution.observedGrossReducedAtoms)} />
+        <Metric label="Observed fees" value={usd(execution.observedFeeAtoms)} />
+      </div>
       <dl className="facts">
-        <div><dt>Observed exposure reduced</dt><dd>{usd(execution.observedGrossReducedAtoms)}</dd></div>
-        <div><dt>Observed fees</dt><dd>{usd(execution.observedFeeAtoms)}</dd></div>
         {execution.status === "PARTIAL" && <div><dt>Filled orders</dt><dd>{execution.orders.filter(item => item.outcome === "FILLED").map(item => item.order.symbol).join(", ")}</dd></div>}
         {execution.observedAfter.map(row => <div key={row.scenarioId}><dt>{inputs.scenarios.find(s => s.id === row.scenarioId)?.label ?? row.scenarioId} · residual surplus</dt>
           <dd>{usd(row.maintenanceSurplusAtoms, true)} · {row.meetsPolicy ? "Meets" : "Does not meet"}</dd></div>)}

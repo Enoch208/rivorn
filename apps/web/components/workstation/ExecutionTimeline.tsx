@@ -29,7 +29,8 @@ export function ExecutionTimeline({ execution }: { readonly execution: Execution
     <ol className="timeline">
       <Step title="Rebuild sandbox" status="Rebuilt" tone="meets">{timings.rebuildMs.toFixed(1)} ms</Step>
       <Step title="Verify pre-state hash" status={execution.preStateMatches ? "Match" : "Mismatch"} tone={execution.preStateMatches ? "meets" : "breach"}>
-        <div>Expected <code>{execution.snapshotHash}</code></div><div>Rebuilt <code>{execution.preStateHash}</code></div>
+        <dl className="hashes code-card"><div><dt>Expected</dt><dd><code>{execution.snapshotHash}</code></dd></div>
+          <div><dt>Rebuilt</dt><dd><code>{execution.preStateHash}</code></dd></div></dl>
       </Step>
       <Step title="Inspect accounts" status={inspected ? "Passed" : orders.length ? "Incomplete or failed" : "No orders"} tone={inspected ? "meets" : "uncertain"}>
         {orders.map(({ order }) => <Disclosure key={order.index} summary={order.symbol + " instruction checks"}><CheckList checks={order.inspection} /></Disclosure>)}
@@ -47,7 +48,8 @@ export function ExecutionTimeline({ execution }: { readonly execution: Execution
         {fills.length} decoded fill events
       </Step>
       <Step title="Read post-state" status={execution.postStateHash ? "Observed" : "Unavailable"} tone={execution.postStateHash ? "meets" : "uncertain"}>
-        <code>{execution.postStateHash ?? "No post-state hash returned."}</code>
+        {execution.postStateHash ? <div className="code-card"><p className="code-label">Post-state hash</p><code>{execution.postStateHash}</code></div>
+          : "No post-state hash returned."}
       </Step>
       <Step title="Rerun scenarios" status={observedAfter.length ? observedMeetsPolicy ? "Meets" : "Does not meet" : "Unavailable"}
         tone={observedAfter.length ? observedMeetsPolicy ? "meets" : "breach" : "uncertain"}>

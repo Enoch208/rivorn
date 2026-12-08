@@ -1,6 +1,23 @@
 import type { Scenario } from "@rivorn/risk-core";
 import { formatBps } from "@rivorn/shared";
-import { Panel } from "@/components/ui/Panel";
+const capBps = 9_000;
+const majorTickBps = 1_000;
+
+function MoveRuler({ move, breached }: { readonly move: number; readonly breached: boolean }) {
+  const left = move / capBps * 100 + "%";
+  return <div className="move-ruler" aria-hidden="true">
+    <div className="ruler-track" data-breached={breached}>
+      <div className="ruler-span" style={{ width: left }} />
+      {Array.from({ length: capBps / 100 + 1 }, (_, step) => <i key={step} className="ruler-tick"
+        data-major={step % 10 === 0} style={{ left: step * 100 / capBps * 100 + "%" }} />)}
+      <div className="ruler-marker" style={{ left }} data-edge={move < 400 ? "start" : move > capBps - 400 ? "end" : undefined}>
+        <span>{formatBps(move)}</span>
+      </div>
+    </div>
+    <div className="ruler-scale">{Array.from({ length: capBps / majorTickBps + 1 }, (_, index) =>
+      <span key={index} style={{ left: index * majorTickBps / capBps * 100 + "%" }}>{formatBps(index * majorTickBps)}</span>)}</div>
+  </div>;
+}
 
 export function BreakingPointPanel({ scenario }: { readonly scenario: Scenario }) {
   const moveBps = Object.values(scenario.shockBpsBySymbol)[0];
@@ -36,5 +53,12 @@ export function BreakingPointPanel({ scenario }: { readonly scenario: Scenario }
     default:
       return null;
   }
-  return <Panel eyebrow="Modeled breaking point" title={headline}><p className="helper">{detail}</p></Panel>;
+  const scanned = scenario.id === "maintenance-breach" || scenario.id === "adverse-cap";
+  const marker = scanned && moveBps !== undefined ? Math.abs(moveBps) : scenario.id === "already-below" ? 0 : undefined;
+  return <section className="breaking-point">
+    <p className="eyebrow">Modeled breaking point</p>
+    <h2>{headline}</h2>
+    {marker !== undefined && <MoveRuler move={marker} breached={scenario.id !== "adverse-cap"} />}
+    <p className="breaking-detail">{detail}</p>
+  </section>;
 }

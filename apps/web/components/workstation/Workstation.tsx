@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { StatusChip } from "@/components/ui/StatusChip";
-import { localEnvironment } from "@/components/ui/SourceLabel";
 import type { WorkspaceResponse } from "@/lib/contracts";
 import { useWorkspace } from "@/lib/client/use-workspace";
 import { AppFrame, type StageName } from "./AppFrame";
@@ -33,14 +30,22 @@ export function Workstation({ workspace }: { readonly workspace: WorkspaceRespon
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = pending === "plan" ? "Generating the recovery plan…" : pending === "execute" ? "Waiting for the local execution result…" :
     pending === "simulate" ? "Waiting for the mainnet simulation…" : undefined;
-  useEffect(() => { heading.current?.focus(); }, [stage]);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [stage]);
 
-  return <AppFrame live={live} currentStage={stage} furthestStage={flow.furthest} onStageChange={flow.navigate} blocked={flow.blocked} busyReason={busy}
-    environmentBadge={<StatusChip tone={workspace.executable ? "neutral" : "info"}>{workspace.executable ? localEnvironment : "Phoenix mainnet · read-only"}</StatusChip>}>
-    <div className="flow" data-testid="workspace-ready">
+  const actionInHeading = stage === "Portfolio" || stage === "Plan" || stage === "Execute";
+  const forwardAction = next && (stage !== "Stress" || prepared) && (stage !== "Review" || result || liveApproval) &&
+    <Button testId={stage === "Plan" ? "to-review" : undefined} onClick={() => flow.navigate(next)} disabledReason={busy || flow.blocked[next]}>
+      {next === "Simulate" ? "View simulation" : nextLabels[stage]}</Button>;
+
+  return <AppFrame live={live} currentStage={stage} furthestStage={flow.furthest} onStageChange={flow.navigate} blocked={flow.blocked} busyReason={busy}>
+    <div key={stage} className="stage-page flow" data-testid="workspace-ready">
       <header className="workspace-title">
-        <div><p className="eyebrow">{workspace.label}</p><h1 ref={heading} tabIndex={-1}>{stage}</h1></div>
-        <Link href="/" className="button button-ghost">Return to entry</Link>
+        <p className={live ? "eyebrow account-label" : "eyebrow"}>{workspace.label}</p>
+        <h1 ref={heading} tabIndex={-1}>{stage}</h1>
+        {actionInHeading && forwardAction}
       </header>
       {live && stage !== "Simulate" && <p className="workspace-note">Mainnet is read-only. Approved orders can be simulated without signing or broadcasting.</p>}
       {flow.stale && <p className="workspace-note" role="status">Previous plan superseded. {pending === "plan" ? "Recomputing with the current inputs…" : "Recompute to review the current inputs."}</p>}
@@ -56,13 +61,11 @@ export function Workstation({ workspace }: { readonly workspace: WorkspaceRespon
         <p role="status">{pending === "execute" ? "Executing the approved orders on Phoenix program binaries in LiteSVM (local)…" :
           "No execution result returned. Return to Review to check the order set."}</p>)}
       {stage === "Receipt" && result && <ReceiptStage receipt={result.receipt} />}
-      <nav className="stage-actions" aria-label="Stage navigation">
+      {(previous || (!actionInHeading && forwardAction)) && <nav className="stage-actions" aria-label="Stage navigation">
         {previous && <Button variant="secondary" onClick={() => flow.navigate(previous)} disabledReason={busy || flow.blocked[previous]}>
           <ArrowLeft size={14} aria-hidden="true" />Back to {previous}</Button>}
-        {next && (stage !== "Stress" || prepared) && (stage !== "Review" || result || liveApproval) &&
-          <Button testId={stage === "Plan" ? "to-review" : undefined} onClick={() => flow.navigate(next)} disabledReason={busy || flow.blocked[next]}>
-            {next === "Simulate" ? "View simulation" : nextLabels[stage]}<ArrowRight size={14} aria-hidden="true" /></Button>}
-      </nav>
+        {!actionInHeading && forwardAction}
+      </nav>}
     </div>
   </AppFrame>;
 }

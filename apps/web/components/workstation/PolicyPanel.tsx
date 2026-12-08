@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { LockToggle } from "@/components/ui/LockToggle";
@@ -37,7 +36,7 @@ export function PolicyPanel(props: PolicyPanelProps) {
     <Panel title="Recovery policy" footer={
       <div className="actions">
         <Button testId="generate-plan" onClick={props.onGenerate} loading={props.loading} disabledReason={props.disabledReason || errorReason}>
-          Generate recovery plan<ArrowRight size={15} aria-hidden="true" />
+          Generate recovery plan
         </Button>
       </div>
     }>

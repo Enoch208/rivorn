@@ -28,7 +28,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, emptyText }: Da
         <tbody>
           {rows.map((row, index) => (
             <tr key={rowKey(row, index)}>{columns.map(column => (
-              <td key={column.key} data-label={column.label} className={column.mono ? "mono" : undefined}
+              <td key={column.key} data-label={column.label} className={column.mono || column.numeric ? "mono" : undefined}
                 data-align={column.align ?? (column.numeric ? "right" : "left")}>
                 {column.render(row)}
               </td>
