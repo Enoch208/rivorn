@@ -1,16 +1,17 @@
-import { Side } from "@ellipsis-labs/rise";
+import { OrderFlags, Side, baseLots, buildPlacePostOnlyOrderIx, ticks } from "@ellipsis-labs/rise";
 import { type FixtureActor, SdkLocalnetContext, orderSizeBaseLots } from "@ellipsis-labs/rise/litesvm";
-import { type Capture, type CapturedMarket, convertLevel } from "@rivorn/phoenix-adapter";
+import { type Capture, type CapturedMarket, type Venue, convertLevel, orderAccounts } from "@rivorn/phoenix-adapter";
 import { toBig } from "@rivorn/shared";
 import { fixturePriceOf, mirroredMarketConfig } from "./market-config";
 import type { DemoPosition, RecoveryLab } from "./portfolio";
 import type { VerifiedPrograms } from "./programs";
+import { venueFromContext } from "./venue";
 
 export const TRADER_ACTOR = "rivorn-trader";
 export const BOOK_ACTOR = "book-mirror";
 export const MIRROR_DEPTH = 24;
 const BOOK_COLLATERAL_ATOMS = 50_000_000_000_000n;
-const ORDERS_PER_TRANSACTION = 4;
+const ORDERS_PER_TRANSACTION = 8;
 
 export interface FixtureExchange {
   readonly ctx: SdkLocalnetContext;
@@ -63,13 +64,26 @@ export const mirrorLevels = (market: CapturedMarket): MirrorLevel[] => {
   ].filter((level) => level.lots > 0n);
 };
 
+const levelOrder = (venue: Venue, maker: FixtureActor, symbol: string, level: MirrorLevel) =>
+  buildPlacePostOnlyOrderIx({
+    ...orderAccounts(venue, { authority: maker.pubkey, traderAccount: maker.traderAccount }, symbol),
+    orderPacket: {
+      side: level.side,
+      priceInTicks: ticks(level.priceTicks),
+      numBaseLots: baseLots(level.lots),
+      clientOrderId: 0n,
+      slide: false,
+      lastValidSlot: null,
+      orderFlags: OrderFlags.None,
+      cancelExisting: false,
+    },
+  });
+
 export const placeLevels = async (ctx: SdkLocalnetContext, maker: FixtureActor, symbol: string, levels: readonly MirrorLevel[]) => {
+  const venue = venueFromContext(ctx, await ctx.metadata());
   for (let start = 0; start < levels.length; start += ORDERS_PER_TRANSACTION) {
     const batch = levels.slice(start, start + ORDERS_PER_TRANSACTION);
-    const instructions = await Promise.all(
-      batch.map((level) => ctx.limitOrderWith(maker, symbol, level.side, orderSizeBaseLots(level.lots), level.priceUsd, { postOnly: false })),
-    );
-    await ctx.trySend(instructions, maker);
+    await ctx.trySend(batch.map((level) => levelOrder(venue, maker, symbol, level)), maker);
   }
 };
 

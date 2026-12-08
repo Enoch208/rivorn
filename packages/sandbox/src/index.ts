@@ -8,4 +8,5 @@ export * from "./portfolio";
 export * from "./programs";
 export * from "./reconcile";
 export * from "./replay";
+export * from "./venue";
 export * from "./vm-snapshot";

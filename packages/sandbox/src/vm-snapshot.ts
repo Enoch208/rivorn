@@ -6,12 +6,12 @@ import {
   SDK_VERSION,
   type Snapshot,
   type Venue,
-  VenueSchema,
   sealSnapshot,
 } from "@rivorn/phoenix-adapter";
 import type { Book, BookLevel } from "@rivorn/risk-core";
 import type { FixtureExchange } from "./exchange";
 import { MIRROR_DEPTH } from "./exchange";
+import { venueFromContext } from "./venue";
 
 export const VM_SOURCE_LABEL = "Phoenix program binaries in LiteSVM (local)";
 
@@ -39,18 +39,7 @@ export const readBook = (exchange: FixtureExchange, metadata: LocalnetMetadata, 
   return { symbol, bids: aggregate(byPriceDesc, MIRROR_DEPTH), asks: aggregate(byPriceAsc, MIRROR_DEPTH) };
 };
 
-export const venueOf = (exchange: FixtureExchange, metadata: LocalnetMetadata): Venue =>
-  VenueSchema.parse({
-    programId: metadata.keys.programId,
-    logAuthority: exchange.ctx.fixture.addresses.logAuthority,
-    globalConfig: metadata.keys.globalConfig,
-    perpAssetMap: metadata.keys.perpAssetMap,
-    globalTraderIndex: [...metadata.keys.globalTraderIndex],
-    activeTraderBuffer: [...metadata.keys.activeTraderBuffer],
-    markets: Object.fromEntries(
-      [...metadata.markets.values()].map((market) => [market.symbol, { orderbook: market.marketPubkey, splineCollection: market.splinePubkey }]),
-    ),
-  });
+export const venueOf = (exchange: FixtureExchange, metadata: LocalnetMetadata): Venue => venueFromContext(exchange.ctx, metadata);
 
 const symbolsOf = (exchange: FixtureExchange): string[] => exchange.capture.markets.map((market) => market.config.symbol).sort();
 

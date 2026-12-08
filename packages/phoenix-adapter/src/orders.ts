@@ -40,15 +40,12 @@ export interface TraderRef {
 
 export const sdkSide = (side: Reduction["side"]): Side => (side === "SELL" ? Side.Ask : Side.Bid);
 
-export const buildReduceOnlyOrder = (venue: Venue, trader: TraderRef, reduction: Reduction, clientOrderId: bigint): PlaceMarketOrderIx => {
-  if (reduction.reduceOnly !== true) {
-    throw new Error("only reduce-only reductions can be compiled");
-  }
-  const market = venue.markets[reduction.symbol];
+export const orderAccounts = (venue: Venue, trader: TraderRef, symbol: string) => {
+  const market = venue.markets[symbol];
   if (!market) {
-    throw new Error(`venue has no market ${reduction.symbol}`);
+    throw new Error(`venue has no market ${symbol}`);
   }
-  return buildPlaceMarketOrderIx({
+  return {
     programAddress: address(venue.programId) as PhoenixProgramAddress,
     logAuthorityAddress: address(venue.logAuthority) as LogAuthorityAddress,
     globalConfigurationAddress: address(venue.globalConfig) as GlobalConfigurationAddress,
@@ -59,6 +56,15 @@ export const buildReduceOnlyOrder = (venue: Venue, trader: TraderRef, reduction:
     splineCollection: address(market.splineCollection) as SplineCollectionAddress,
     globalTraderIndex: venue.globalTraderIndex.map((item) => address(item)) as unknown as GlobalTraderIndexAddressArray,
     activeTraderBuffer: venue.activeTraderBuffer.map((item) => address(item)) as unknown as ActiveTraderBufferAddressArray,
+  };
+};
+
+export const buildReduceOnlyOrder = (venue: Venue, trader: TraderRef, reduction: Reduction, clientOrderId: bigint): PlaceMarketOrderIx => {
+  if (reduction.reduceOnly !== true) {
+    throw new Error("only reduce-only reductions can be compiled");
+  }
+  return buildPlaceMarketOrderIx({
+    ...orderAccounts(venue, trader, reduction.symbol),
     orderPacket: {
       side: sdkSide(reduction.side),
       priceInTicks: ticks(reduction.priceLimitTicks),
