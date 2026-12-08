@@ -6,6 +6,7 @@ import { Panel } from "@/components/ui/Panel";
 import type { WorkspaceResponse } from "@/lib/contracts";
 import { displayedPrice, riskTierLabel, timestamp, usd } from "@/lib/client/format";
 import { PositionsTable, type PositionRow } from "./PositionsTable";
+import { BreakingPointPanel } from "./BreakingPointPanel";
 
 export function PortfolioStage({ workspace }: { readonly workspace: WorkspaceResponse }) {
   const { current, snapshot } = workspace;
@@ -19,6 +20,7 @@ export function PortfolioStage({ workspace }: { readonly workspace: WorkspaceRes
     };
   });
   return <>
+    {workspace.mode === "LIVE_READ_ONLY" && workspace.scenarios[0] && <BreakingPointPanel scenario={workspace.scenarios[0]} />}
     <Panel title="Current margin" eyebrow="Portfolio snapshot">
       <div className="margin-grid">
         <Metric label="Collateral" value={usd(current.collateralAtoms)} />

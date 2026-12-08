@@ -11,6 +11,7 @@ export interface EntryHeroProps {
   readonly authorityError?: string;
   readonly onTryLab?: () => void;
   readonly onInspect?: (authority: string) => void;
+  readonly onTryLive: () => void;
   readonly labDisabledReason?: string;
   readonly inspectDisabledReason?: string;
   readonly recorded?: ReactNode;
@@ -56,6 +57,11 @@ export function EntryHero(props: EntryHeroProps) {
             </div>
             <Button testId="inspect-submit" type="submit" variant="secondary" disabledReason={inspectReason}>Inspect Phoenix account</Button>
           </form>
+          <div className="mt-3">
+            <Button testId="try-live" variant="secondary" onClick={props.onTryLive}>
+              Try a live mainnet account <ArrowUpRight size={15} aria-hidden="true" />
+            </Button>
+          </div>
         </section>
       </div>
       {props.marketStrip}
