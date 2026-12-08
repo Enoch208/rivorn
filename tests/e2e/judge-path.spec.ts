@@ -4,6 +4,12 @@ import { approveAndExecute, generatePlan, openLabStress, recompute, setLock, ver
 
 const HEADLINE = "Same constraint, $16,830.70 less exposure cut than pro-rata (38.86% less)";
 
+test("the entry page shows the committed receipt's comparison, matching the live plan", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("recorded-result")).toContainText(HEADLINE);
+  await expect(page.getByTestId("recorded-result")).toContainText("COMPLETED · 2 of 2 orders filled");
+});
+
 test("lab plan beats pro-rata, survives a lock, executes on Phoenix binaries and replays", async ({ page }) => {
   await openLabStress(page);
   await generatePlan(page);

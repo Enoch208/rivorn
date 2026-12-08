@@ -53,3 +53,15 @@
   .entry-paths { grid-template-columns: minmax(0, 1fr); }
   .market-strip { padding: 14px 18px; }
 }
+.recorded-result {
+  display: grid; grid-template-columns: 1.24fr 1fr; gap: 14px 40px; align-items: end;
+  padding: clamp(20px, 2.3vw, 28px) clamp(26px, 3.6vw, 52px);
+  background: var(--color-well); border: 1px solid var(--color-rule); border-radius: var(--radius-tile);
+}
+.recorded-result .eyebrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--color-muted); }
+.recorded-headline { font-size: clamp(20px, 2.1vw, 28px); font-weight: 500; line-height: 1.18; letter-spacing: -.045em; max-width: 32ch; }
+.recorded-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.recorded-facts dt { color: var(--color-muted); font-size: var(--text-micro); }
+.recorded-facts dd { margin-top: 2px; font: 13px/1.4 var(--font-mono); }
+@media (max-width: 900px) { .recorded-result { grid-template-columns: minmax(0, 1fr); } }
+.recorded-result .eyebrow .mono { text-transform: none; letter-spacing: 0; }

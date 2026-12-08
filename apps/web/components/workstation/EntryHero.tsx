@@ -13,6 +13,7 @@ export interface EntryHeroProps {
   readonly onInspect?: (authority: string) => void;
   readonly labDisabledReason?: string;
   readonly inspectDisabledReason?: string;
+  readonly recorded?: ReactNode;
   readonly marketStrip?: ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function EntryHero(props: EntryHeroProps) {
         </div>
         <ExposureDiagram />
       </section>
+      {props.recorded}
       <div className="entry-paths">
         <section className="entry-card lab-card">
           <div className="entry-card-heading"><FlaskConical size={19} aria-hidden="true" /><h2>Recovery lab</h2></div>
