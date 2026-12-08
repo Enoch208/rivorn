@@ -1,5 +1,7 @@
 # Rivorn
 
+[![Live app](https://img.shields.io/badge/live-rivorn.vercel.app-0c0c0b?style=flat-square)](https://rivorn.vercel.app) [![Track](https://img.shields.io/badge/track-Perpetuals-85eda5?style=flat-square)](#for-judges) [![Venue](https://img.shields.io/badge/venue-Phoenix%20perpetuals-4fd1c5?style=flat-square)](#why-it-belongs-on-solana) [![Mainnet](https://img.shields.io/badge/mainnet-read--only-f2c94c?style=flat-square)](#honest-limits) [![Tests](https://img.shields.io/badge/tests-89%20unit%20%2B%204%20e2e-959089?style=flat-square)](#tests)
+
 **What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?** Rivorn finds it, compares it with pro-rata trimming, closing the largest position first and doing nothing under identical assumptions, and checks the exact orders against the live Phoenix program before anything is signed.
 
 [![Rivorn demo cover: on a live Phoenix mainnet account, Rivorn meets the buffer with a $2,934.16 cut against $146,725.63 for closing the position. Download the narrated demo.](docs/media/rivorn-cover.jpg)](docs/media/rivorn-demo.mp4?raw=true)
@@ -8,7 +10,7 @@
 
 Built for the Solana Perpetuals and Prediction Markets hackathon, Solana Foundation main track, Perpetuals category. Everything in this repository was built during the hackathon, December 2026.
 
-[For judges](#for-judges) · [Recorded result](#the-recorded-result) · [Real mainnet account](#on-a-real-mainnet-account) · [Judge path](#judge-path-about-three-minutes) · [Architecture](#architecture) · [Decision logic](#decision-logic) · [Verify](#how-to-verify) · [Tests](#tests) · [Honest limits](#honest-limits)
+[For judges](#for-judges) · [How it works](#how-it-works) · [Recorded result](#the-recorded-result) · [Real mainnet account](#on-a-real-mainnet-account) · [Judge path](#judge-path-about-three-minutes) · [Architecture](#architecture) · [Decision logic](#decision-logic) · [Verify](#how-to-verify) · [Tests](#tests) · [Honest limits](#honest-limits)
 
 Risk understood. Exposure controlled.
 
@@ -26,6 +28,25 @@ A trader running a cross-margin book on Phoenix perpetuals sees one stress scena
 | Why it belongs on Solana | Phoenix keeps positions, margin and the order book on-chain. Rivorn plans from real account state, uses Phoenix's own margin calculator, compiles native reduce-only `PlaceMarketOrder` instructions, simulates them against the live program, and replays execution on the same deployed program binaries. |
 | Evidence | Recorded lab run, same constraint: Rivorn cuts $26,471.30, pro-rata $43,302.00, closing the largest first $59,120.00. Across 36 policies, closing the largest first meets 32 and Rivorn cuts less in all 32. 89 unit and integration tests; 4 browser tests pass against production. The numbers below come from runs, and the limits are written down. |
 | What is new | All of it. Rivorn was started and built during this hackathon. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Phoenix account<br/>mainnet or recovery lab"] --> B["Find the break<br/>smallest adverse move<br/>below maintenance"]
+    B --> C["Set the policy<br/>buffer, shocks, locks"]
+    C --> D["Search reduce-only plans<br/>Phoenix margin calculator"]
+    D --> E["Compare four ways<br/>Rivorn, pro-rata,<br/>close largest, do nothing"]
+    E --> F{"Approve<br/>exact orders"}
+    F -->|live account| G["Unsigned mainnet<br/>simulateTransaction<br/>Phoenix verdict + post-state"]
+    F -->|recovery lab| H["Execute on Phoenix<br/>program binaries in LiteSVM"]
+    H --> I["Reconcile fills<br/>from program events"]
+    I --> J["Receipt<br/>server replay, 13 checks"]
+```
+
+### Why it belongs on Solana
+
+Phoenix keeps positions, margin and the order book on-chain. Rivorn plans from real account state, scores every candidate with Phoenix's own margin calculator, compiles native reduce-only `PlaceMarketOrder` instructions, simulates them against the live program, and replays execution on the same deployed program binaries. An off-chain venue offers none of these hooks.
 
 ## The recorded result
 
@@ -87,6 +108,35 @@ The narrated demo filmed the same account at 14:55 UTC, snapshot slot 479033040:
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph Browser
+      UI["Next.js workstation<br/>landing, lab, live account"]
+    end
+    subgraph Server["apps/web API routes · Node runtime"]
+      API["inspect · plan · approve · execute<br/>simulate · receipt verify"]
+    end
+    subgraph Packages
+      RC["risk-core<br/>solver, baselines,<br/>breaking point, plan schema"]
+      PA["phoenix-adapter<br/>Rise SDK evaluator, account reader,<br/>order builder, mainnet simulation"]
+      SB["sandbox<br/>LiteSVM fixture exchange,<br/>execution, reconciliation, replay"]
+      RE["receipts<br/>schemas, canonical hashing"]
+      SH["shared<br/>bigint money, canonical JSON"]
+    end
+    subgraph Solana
+      PX["Phoenix perps API<br/>markets, trader state"]
+      RPC["Solana mainnet RPC<br/>getLatestBlockhash, simulateTransaction"]
+      SVM["LiteSVM<br/>Phoenix mainnet program binaries"]
+    end
+    UI -->|zod-validated JSON| API
+    API --> RC & PA & SB
+    RC --> PA
+    SB --> RE
+    RC & PA & SB & RE --> SH
+    PA --> PX & RPC
+    SB --> SVM
+```
+
 ```
 apps/web                 Next.js 16 workstation and API routes (Node runtime)
 packages/risk-core       Pure solver, manual comparisons, full-close baseline and plan schema.
@@ -99,6 +149,41 @@ packages/shared          bigint money, canonical JSON, formatting
 Every boundary is a zod schema. Money is `bigint` in native units (USDC atoms, base lots, price ticks) end to end; the engine never uses floats. The browser never sees a key: approval is a plan id and a checkbox, and execution runs server-side in a LiteSVM instance built for that request.
 
 ## Decision logic
+
+### Live account: from read to mainnet simulation
+
+```mermaid
+sequenceDiagram
+    actor T as Trader
+    participant W as Rivorn web
+    participant P as Phoenix API
+    participant R as Solana mainnet RPC
+    T->>W: Try a live account / paste authority
+    W->>P: trader state, markets, order books
+    P-->>W: positions, collateral, marks
+    W->>W: breaking point in 1% steps (Phoenix margin math)
+    T->>W: Generate recovery plan
+    W->>W: search reduce-only grid, compare four ways
+    T->>W: Approve exact order set
+    W->>R: simulateTransaction (unsigned, sigVerify off, one order per tx)
+    R-->>W: program logs, compute units, post-state account
+    W->>W: decode trader account with Rise decodeTrader
+    W-->>T: Accepted or refused, position before and after
+```
+
+### Search, step by step
+
+```mermaid
+flowchart TD
+    S["Snapshot, shocks, buffer, locks"] --> G["Grid: 21 levels per unlocked position<br/>0% to 100% in 5% steps"]
+    G --> O["Order candidates by gross cut,<br/>then cost, order count, symbols"]
+    O --> E["Evaluate next candidate<br/>with the Rise margin calculator"]
+    E --> Q{"Every scenario ≥ buffer,<br/>tier above liquidation,<br/>slippage and cost within limits?"}
+    Q -->|no| E
+    Q -->|yes| R["Refine at 1% in the 5% band<br/>below each winning level"]
+    R --> W["Plan: smallest cut found in the grid,<br/>with candidates evaluated and stop reason"]
+```
+
 
 - **Evaluator.** Each candidate is scored with the Rise SDK margin calculator (`simulateMarginScenarios`): reductions as `fillPosition` actions at the book-walk price rounded against the trader plus the market's taker fee, shocks as `moveMarkPrice`. Surplus is effective collateral minus maintenance margin, both from the SDK.
 - **Constraint.** A plan qualifies when every selected scenario keeps surplus at or above the buffer, the SDK risk tier stays above the liquidation tiers, every fill stays inside the slippage limit on the captured book, and modeled cost stays under the cap. Orders are reduce-only and never flip a position.
