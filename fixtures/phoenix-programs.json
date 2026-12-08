@@ -1,0 +1,42 @@
+{
+  "source": "https://api.mainnet-beta.solana.com",
+  "fetchedAt": "2026-12-08T00:54:41.070Z",
+  "programs": [
+    {
+      "file": "phoenix_eternal.so",
+      "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "programDataAddress": "B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg",
+      "lastDeploySlot": "476706611",
+      "fetchedAtSlot": 478796807,
+      "bytes": 3624048,
+      "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698"
+    },
+    {
+      "file": "phoenix_ember_program.so",
+      "programId": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "programDataAddress": "FMQDVS8VXVWiDDpLce8XBC7UyUqye4x6nFABARvoKkjS",
+      "lastDeploySlot": "395020704",
+      "fetchedAtSlot": 478796817,
+      "bytes": 91480,
+      "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0"
+    },
+    {
+      "file": "phoenix_hawkeye.so",
+      "programId": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+      "programDataAddress": "Gv1WgG864CQqF5vedJVbpnhpRpRbTW1A7SyARzSw9B4Y",
+      "lastDeploySlot": "466314629",
+      "fetchedAtSlot": 478796818,
+      "bytes": 798520,
+      "sha256": "20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84"
+    },
+    {
+      "file": "phoenix_flight.so",
+      "programId": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+      "programDataAddress": "Do1Vzg6jQ8fGBA32n9NZ4XEjPz4F9H5TLyZUJZyhPk9Y",
+      "lastDeploySlot": "476744910",
+      "fetchedAtSlot": 478796821,
+      "bytes": 270792,
+      "sha256": "4346e812ddcd996c2d924a462099f73e27a61e0416ee181343b4621c47f27b08"
+    }
+  ]
+}

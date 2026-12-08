@@ -26,7 +26,6 @@ export default tseslint.config(
       "**/next-env.d.ts",
       "playwright-report/**",
       "test-results/**",
-      "apps/sandbox/probes/**",
     ],
   },
   js.configs.recommended,

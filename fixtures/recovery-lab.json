@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "label": "Recovery lab: three-market cross-margin account",
+  "collateralAtoms": "10000000000",
+  "positions": [
+    { "symbol": "SOL", "side": "LONG", "baseLots": "100000" },
+    { "symbol": "BTC", "side": "LONG", "baseLots": "12000" },
+    { "symbol": "ETH", "side": "SHORT", "baseLots": "20000" }
+  ],
+  "scenarios": [
+    {
+      "id": "risk-off",
+      "label": "Risk-off: SOL -12%, BTC -8%, ETH -9%",
+      "shockBpsBySymbol": { "SOL": -1200, "BTC": -800, "ETH": -900 }
+    },
+    {
+      "id": "eth-squeeze",
+      "label": "ETH squeeze: ETH +15%, SOL -3%, BTC -1%",
+      "shockBpsBySymbol": { "SOL": -300, "BTC": -100, "ETH": 1500 }
+    }
+  ],
+  "policy": {
+    "minStressBufferAtoms": "2000000000",
+    "maxGrossReductionBps": 10000,
+    "maxSlippageBps": 100,
+    "maxExecutionCostAtoms": "500000000",
+    "lockedSymbols": []
+  }
+}
