@@ -57,6 +57,7 @@ export function PlanComparison({ comparison, closestCandidate }: { readonly comp
   const comparableSaving = comparison.comparable && preserved !== null && toBig(preserved) > 0n && saved !== null;
   const { closeLargestFirst, doNothing } = comparison;
   const closed = closeLargestFirst?.closedSymbols;
+  const largestCut = closeLargestFirst?.feasible && rivorn?.feasible ? toBig(closeLargestFirst.grossReducedAtoms) - toBig(rivorn.grossReducedAtoms) : 0n;
   const rows: ComparisonRow[] = [
     { label: "Rivorn", result: rivorn ?? closestCandidate, detail: !rivorn && closestCandidate ? "Closest evaluated cut" : undefined },
     { label: "Pro-rata", result: proRata, detail: !proRata.feasible && proRata.results.length ? "Closest evaluated trim" : undefined },
@@ -74,6 +75,10 @@ export function PlanComparison({ comparison, closestCandidate }: { readonly comp
   return <section className="panel plan-comparison">
     <p className="eyebrow">Plan comparison · Identical risk constraints</p>
     {comparableSaving ? <h2 data-testid="comparison-headline" className="comparison-headline">Same constraint, <em>{usd(preserved)}</em> less exposure cut than pro-rata ({formatBps(saved)} less)</h2>
+      : proRata.feasible && largestCut > 0n ? <>
+        <h2 data-testid="comparison-headline" className="comparison-headline">Same constraint, <em>{usd(largestCut.toString())}</em> less exposure cut than closing the largest position first</h2>
+        <p className="helper">{comparison.note}</p>
+      </>
       : <h2 className="comparison-headline">{proRata.feasible ? comparison.note : "Pro-rata found no feasible trim in 1% steps"}</h2>}
     {closeLargestFirst && doNothing ? <>
       <h3 className="group-title">Same constraint, four ways</h3>
