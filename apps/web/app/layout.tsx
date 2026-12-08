@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@fontsource/open-sauce-one/400.css";
-import "@fontsource/open-sauce-one/500.css";
-import "@fontsource/open-sauce-one/600.css";
+import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

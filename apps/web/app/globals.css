@@ -5,37 +5,45 @@
 @import "./styles/workstation.css";
 
 @theme static {
-  --color-page: #121619;
-  --color-surface: #1b2024;
-  --color-raised: #252b30;
-  --color-well: #171c20;
-  --color-border: #343c42;
-  --color-rule: #2b3338;
-  --color-ink: #f0f3f2;
-  --color-secondary: #b0b9be;
-  --color-muted: #97a3ab;
-  --color-mint: #a9debf;
-  --color-mint-bg: #263c33;
-  --color-amber: #e6c38d;
-  --color-amber-bg: #3a3328;
-  --color-red: #f3aaa5;
-  --color-red-bg: #412c2e;
-  --color-info: #b7cde2;
-  --color-info-bg: #283641;
-  --color-action: #cfdfd5;
-  --color-action-ink: #17251d;
-  --color-focus: #c0e2ed;
-  --radius-panel: 24px;
-  --radius-tile: 12px;
-  --radius-control: 8px;
-  --shadow-highlight: inset 0 1px 0 rgb(255 255 255 / 8%);
-  --font-sans: "Open Sauce One", Arial, sans-serif;
+  --color-page: #0c0c0b;
+  --color-surface: #0f0f0e;
+  --color-raised: #1a1918;
+  --color-well: #080807;
+  --color-border: #363533;
+  --color-rule: #252422;
+  --color-dot: #2a2927;
+  --color-ink: #f9f5ef;
+  --color-bright: #ffffff;
+  --color-secondary: #d4cfc6;
+  --color-muted: #959089;
+  --color-faint: #514e4b;
+  --color-mint: #85eda5;
+  --color-mint-bg: #12261a;
+  --color-amber: #f2c94c;
+  --color-amber-bg: #2a2414;
+  --color-red: #f87171;
+  --color-red-bg: #2c1515;
+  --color-info: #9fb8d0;
+  --color-info-bg: #18202a;
+  --color-teal: #4fd1c5;
+  --color-pink: #f35c95;
+  --color-action: #e6e1d9;
+  --color-action-ink: #0c0c0b;
+  --color-focus: #d4cfc6;
+  --radius-panel: 6px;
+  --radius-tile: 4px;
+  --radius-control: 6px;
+  --radius-pill: 9999px;
+  --shadow-highlight: none;
+  --font-sans: "Geist Variable", -apple-system, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", "Apple Garamond", Baskerville, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --text-display: clamp(2.4rem, 4.6vw, 4rem);
-  --text-title: clamp(1.25rem, 2vw, 1.625rem);
-  --text-stat: clamp(1.25rem, 2vw, 1.75rem);
-  --text-body: 0.9375rem;
-  --text-label: 0.8125rem;
+  --text-display: clamp(2.75rem, 5vw, 4.5rem);
+  --text-title: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-stat: clamp(1.5rem, 2.4vw, 2.25rem);
+  --text-lead: 1.25rem;
+  --text-body: 1rem;
+  --text-label: 0.875rem;
   --text-micro: 0.75rem;
   --ease-workspace: cubic-bezier(.4, 0, 0, 1);
 }
@@ -44,9 +52,9 @@
 body {
   margin: 0;
   background: var(--color-page);
-  color: var(--color-ink);
+  color: var(--color-secondary);
   font: 400 var(--text-body)/1.5 var(--font-sans);
-  letter-spacing: -.018em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -55,11 +63,12 @@ button:not(:disabled), summary { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 ::selection { color: var(--color-action-ink); background: var(--color-action); }
 svg { flex-shrink: 0; }
-.mono, code, pre { font-family: var(--font-mono); letter-spacing: -.025em; }
+.mono, code, pre { font-family: var(--font-mono); letter-spacing: 0; }
+.serif { font-family: var(--font-serif); font-weight: 300; letter-spacing: -.02em; color: var(--color-bright); }
 .eyebrow {
   color: var(--color-muted);
-  font: 500 11px/1.4 var(--font-mono);
-  letter-spacing: .09em;
+  font: 400 12px/16px var(--font-mono);
+  letter-spacing: .06em;
   text-transform: uppercase;
 }
 .helper { color: var(--color-muted); font-size: var(--text-micro); line-height: 1.45; }

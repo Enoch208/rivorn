@@ -59,12 +59,15 @@ importers:
       '@ellipsis-labs/rise':
         specifier: 0.14.1
         version: 0.14.1(@types/react@19.3.3)(litesvm@1.4.1(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
+      '@fontsource-variable/geist':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource-variable/geist-mono':
         specifier: 5.3.0
         version: 5.3.0
-      '@fontsource/open-sauce-one':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/newsreader':
+        specifier: 5.3.1
+        version: 5.3.1
       '@rivorn/phoenix-adapter':
         specifier: workspace:*
         version: link:../../packages/phoenix-adapter
@@ -425,8 +428,11 @@ packages:
   '@fontsource-variable/geist-mono@5.3.0':
     resolution: {integrity: sha512-vBbuwDEo9AkrqADMXOrlAR3DFcJi4/JxeuU43FoiQERnNwsfXNnvxvReZG02cQKmyk4DZkZdBZX3oTDvy2zBAw==}
 
-  '@fontsource/open-sauce-one@5.3.0':
-    resolution: {integrity: sha512-c4KxAHklBtXJ+rpEecJljyceDVQ9p2sIOHHKeH0M4t5VEvOko0b6g8kP+Ntmf7+vwn7o4vQtkqU/ajZDX8RD2Q==}
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+
+  '@fontsource-variable/newsreader@5.3.1':
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2404,7 +2410,9 @@ snapshots:
 
   '@fontsource-variable/geist-mono@5.3.0': {}
 
-  '@fontsource/open-sauce-one@5.3.0': {}
+  '@fontsource-variable/geist@5.3.1': {}
+
+  '@fontsource-variable/newsreader@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
