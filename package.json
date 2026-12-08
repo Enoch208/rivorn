@@ -16,7 +16,9 @@
     "lab:plan": "tsx packages/sandbox/scripts/plan-lab.ts",
     "lab:run": "tsx packages/sandbox/scripts/run-lab.ts",
     "receipt:verify": "tsx packages/sandbox/scripts/verify-receipt.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "lab:sweep": "tsx packages/sandbox/scripts/sweep-lab.ts",
+    "benchmark": "tsx packages/sandbox/scripts/benchmark.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

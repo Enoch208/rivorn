@@ -1,0 +1,86 @@
+{
+  "recordedAt": "2026-12-08T01:56:45.131Z",
+  "runs": 10,
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M5",
+    "cores": 10,
+    "node": "v24.14.1"
+  },
+  "timings": {
+    "fixture exchange build": {
+      "medianMs": 220.9,
+      "minMs": 216.4,
+      "maxMs": 279.4
+    },
+    "snapshot read": {
+      "medianMs": 8.5,
+      "minMs": 8.3,
+      "maxMs": 11.6
+    },
+    "plan, no locks": {
+      "medianMs": 23.6,
+      "minMs": 23.3,
+      "maxMs": 37.2
+    },
+    "plan, SOL locked": {
+      "medianMs": 13.5,
+      "minMs": 13.3,
+      "maxMs": 15.7
+    },
+    "plan, SOL+BTC locked": {
+      "medianMs": 3.8,
+      "minMs": 3.7,
+      "maxMs": 4.3
+    },
+    "execute: rebuild, send, reconcile": {
+      "medianMs": 335.9,
+      "minMs": 325.4,
+      "maxMs": 348.1
+    },
+    "receipt replay, 13 checks": {
+      "medianMs": 587.3,
+      "minMs": 582.7,
+      "maxMs": 638.3
+    }
+  },
+  "search": {
+    "plan, no locks": {
+      "status": "FEASIBLE",
+      "searchMs": 21.6,
+      "gridStepBps": 500,
+      "refineStepBps": 100,
+      "candidatesInGrid": 9260,
+      "candidatesAfterPrefilter": 9260,
+      "candidatesEvaluated": 382,
+      "refinementCandidatesEvaluated": 35,
+      "exhaustiveWithinGrid": true,
+      "stoppedBy": "FIRST_FEASIBLE_IN_OBJECTIVE_ORDER"
+    },
+    "plan, SOL locked": {
+      "status": "FEASIBLE",
+      "searchMs": 8.3,
+      "gridStepBps": 500,
+      "refineStepBps": 100,
+      "candidatesInGrid": 440,
+      "candidatesAfterPrefilter": 440,
+      "candidatesEvaluated": 216,
+      "refinementCandidatesEvaluated": 23,
+      "exhaustiveWithinGrid": true,
+      "stoppedBy": "FIRST_FEASIBLE_IN_OBJECTIVE_ORDER"
+    },
+    "plan, SOL+BTC locked": {
+      "status": "NO_FEASIBLE_PLAN_FOUND",
+      "searchMs": 0.6,
+      "gridStepBps": 500,
+      "refineStepBps": 100,
+      "candidatesInGrid": 20,
+      "candidatesAfterPrefilter": 20,
+      "candidatesEvaluated": 20,
+      "refinementCandidatesEvaluated": 0,
+      "exhaustiveWithinGrid": true,
+      "stoppedBy": "GRID_EXHAUSTED"
+    }
+  }
+}

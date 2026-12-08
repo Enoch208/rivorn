@@ -1,0 +1,460 @@
+{
+  "recordedAt": "2026-12-08T01:56:21.129Z",
+  "snapshotHash": "0b2da4204211dc16984baf3083430c4396697158e5a8399a358d8535dfb6801b",
+  "scenarios": [
+    "risk-off",
+    "eth-squeeze"
+  ],
+  "rows": [
+    {
+      "bufferUsd": "0",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "11558600000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "17320800000",
+      "preservedVsProRataAtoms": "5762200000",
+      "savedVsProRataBps": 3326,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "500",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "14056100000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "24537800000",
+      "preservedVsProRataAtoms": "10481700000",
+      "savedVsProRataBps": 4271,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "1000",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "17144800000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "30311400000",
+      "preservedVsProRataAtoms": "13166600000",
+      "savedVsProRataBps": 4343,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "1500",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "20692000000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "37528400000",
+      "preservedVsProRataAtoms": "16836400000",
+      "savedVsProRataBps": 4486,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "2000",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "26471300000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "43302000000",
+      "preservedVsProRataAtoms": "16830700000",
+      "savedVsProRataBps": 3886,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "2500",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "30694040000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "49075600000",
+      "preservedVsProRataAtoms": "18381560000",
+      "savedVsProRataBps": 3745,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "3000",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "38347400000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "56292600000",
+      "preservedVsProRataAtoms": "17945200000",
+      "savedVsProRataBps": 3187,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "3500",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "43012520000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "62066200000",
+      "preservedVsProRataAtoms": "19053680000",
+      "savedVsProRataBps": 3069,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "4000",
+      "locked": [],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "49952400000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "69283200000",
+      "preservedVsProRataAtoms": "19330800000",
+      "savedVsProRataBps": 2790,
+      "fullCloseReducedAtoms": "144340000000"
+    },
+    {
+      "bufferUsd": "0",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "14681160000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "36644600000",
+      "preservedVsProRataAtoms": "21963440000",
+      "savedVsProRataBps": 5993,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "500",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "19763100000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "50279800000",
+      "preservedVsProRataAtoms": "30516700000",
+      "savedVsProRataBps": 6069,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "1000",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "25409700000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "64767200000",
+      "preservedVsProRataAtoms": "39357500000",
+      "savedVsProRataBps": 6076,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "1500",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "32750280000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "78402400000",
+      "preservedVsProRataAtoms": "45652120000",
+      "savedVsProRataBps": 5822,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "2000",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "40697200000",
+      "proRataFeasible": false,
+      "proRataReducedAtoms": null,
+      "preservedVsProRataAtoms": null,
+      "savedVsProRataBps": null,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "2500",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "49485900000",
+      "proRataFeasible": false,
+      "proRataReducedAtoms": null,
+      "preservedVsProRataAtoms": null,
+      "savedVsProRataBps": null,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "3000",
+      "locked": [
+        "SOL"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "58839260000",
+      "proRataFeasible": false,
+      "proRataReducedAtoms": null,
+      "preservedVsProRataAtoms": null,
+      "savedVsProRataBps": null,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "3500",
+      "locked": [
+        "SOL"
+      ],
+      "status": "NO_FEASIBLE_PLAN_FOUND",
+      "rivornReducedAtoms": null,
+      "proRataFeasible": false,
+      "proRataReducedAtoms": null,
+      "preservedVsProRataAtoms": null,
+      "savedVsProRataBps": null,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "4000",
+      "locked": [
+        "SOL"
+      ],
+      "status": "NO_FEASIBLE_PLAN_FOUND",
+      "rivornReducedAtoms": null,
+      "proRataFeasible": false,
+      "proRataReducedAtoms": null,
+      "preservedVsProRataAtoms": null,
+      "savedVsProRataBps": null,
+      "fullCloseReducedAtoms": "85220000000"
+    },
+    {
+      "bufferUsd": "0",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "9459200000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "19332280000",
+      "preservedVsProRataAtoms": "9873080000",
+      "savedVsProRataBps": 5107,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "500",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "13597600000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "26362200000",
+      "preservedVsProRataAtoms": "12764600000",
+      "savedVsProRataBps": 4842,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "1000",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "17144800000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "34270860000",
+      "preservedVsProRataAtoms": "17126060000",
+      "savedVsProRataBps": 4997,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "1500",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "20692000000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "41300780000",
+      "preservedVsProRataAtoms": "20608780000",
+      "savedVsProRataBps": 4989,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "2000",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "24830400000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "48330700000",
+      "preservedVsProRataAtoms": "23500300000",
+      "savedVsProRataBps": 4862,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "2500",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "30694040000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "56239360000",
+      "preservedVsProRataAtoms": "25545320000",
+      "savedVsProRataBps": 4542,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "3000",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "38347400000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "63269280000",
+      "preservedVsProRataAtoms": "24921880000",
+      "savedVsProRataBps": 3939,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "3500",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "43012520000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "70299200000",
+      "preservedVsProRataAtoms": "27286680000",
+      "savedVsProRataBps": 3881,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "4000",
+      "locked": [
+        "BTC"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "49179820000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "78207860000",
+      "preservedVsProRataAtoms": "29028040000",
+      "savedVsProRataBps": 3711,
+      "fullCloseReducedAtoms": "87874000000"
+    },
+    {
+      "bufferUsd": "0",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "11558600000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "11558600000",
+      "preservedVsProRataAtoms": "0",
+      "savedVsProRataBps": 0,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "500",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "14056100000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "16182040000",
+      "preservedVsProRataAtoms": "2125940000",
+      "savedVsProRataBps": 1313,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "1000",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "17144800000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "20805480000",
+      "preservedVsProRataAtoms": "3660680000",
+      "savedVsProRataBps": 1759,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "1500",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "20692000000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "25428920000",
+      "preservedVsProRataAtoms": "4736920000",
+      "savedVsProRataBps": 1862,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "2000",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "26471300000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "34675800000",
+      "preservedVsProRataAtoms": "8204500000",
+      "savedVsProRataBps": 2366,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "2500",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "35472000000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "48546120000",
+      "preservedVsProRataAtoms": "13074120000",
+      "savedVsProRataBps": 2693,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "3000",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "46598640000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "62416440000",
+      "preservedVsProRataAtoms": "15817800000",
+      "savedVsProRataBps": 2534,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "3500",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "56164000000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "76286760000",
+      "preservedVsProRataAtoms": "20122760000",
+      "savedVsProRataBps": 2637,
+      "fullCloseReducedAtoms": "115586000000"
+    },
+    {
+      "bufferUsd": "4000",
+      "locked": [
+        "ETH"
+      ],
+      "status": "FEASIBLE",
+      "rivornReducedAtoms": "74365820000",
+      "proRataFeasible": true,
+      "proRataReducedAtoms": "90157080000",
+      "preservedVsProRataAtoms": "15791260000",
+      "savedVsProRataBps": 1751,
+      "fullCloseReducedAtoms": "115586000000"
+    }
+  ]
+}
