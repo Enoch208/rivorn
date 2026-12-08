@@ -117,7 +117,7 @@ One measured pass of the API flow against the deployed app (Vercel, Node runtime
 ## Tests
 
 - `pnpm test`: 48 tests in 8 files. Unit: solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
-- `pnpm e2e`: 3 Playwright tests in Chromium. The judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (3/3 passed).
+- `pnpm e2e`: 4 Playwright tests in Chromium. The entry page's recorded result matches the live solver's headline; the judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (4/4 passed).
 - Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
 ## Honest limits

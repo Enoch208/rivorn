@@ -82,7 +82,7 @@ Open http://localhost:5230 and follow the judge path in the README.
 pnpm e2e
 ```
 
-Runs the three Playwright tests against the local app, starting it if needed. The first run may need `pnpm exec playwright install chromium`.
+Runs the four Playwright tests against the local app, starting it if needed. The first run may need `pnpm exec playwright install chromium`.
 
 ```bash
 RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e
