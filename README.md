@@ -1,6 +1,6 @@
 # Rivorn
 
-[![Live app](https://img.shields.io/badge/live-rivorn.vercel.app-0c0c0b?style=flat-square)](https://rivorn.vercel.app) [![Track](https://img.shields.io/badge/track-Perpetuals-85eda5?style=flat-square)](#for-judges) [![Venue](https://img.shields.io/badge/venue-Phoenix%20perpetuals-4fd1c5?style=flat-square)](#why-it-belongs-on-solana) [![Mainnet](https://img.shields.io/badge/mainnet-read--only-f2c94c?style=flat-square)](#honest-limits) [![Tests](https://img.shields.io/badge/tests-89%20unit%20%2B%204%20e2e-959089?style=flat-square)](#tests)
+[![Live app](https://img.shields.io/badge/live-rivorn.vercel.app-0c0c0b?style=flat-square)](https://rivorn.vercel.app) [![Track](https://img.shields.io/badge/track-Perpetuals-85eda5?style=flat-square)](#for-judges) [![Venue](https://img.shields.io/badge/venue-Phoenix%20perpetuals-4fd1c5?style=flat-square)](#for-judges) [![Mainnet](https://img.shields.io/badge/mainnet-read--only-f2c94c?style=flat-square)](#honest-limits) [![Tests](https://img.shields.io/badge/tests-89%20unit%20%2B%204%20e2e-959089?style=flat-square)](#tests)
 
 **What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?** Rivorn finds it, compares it with pro-rata trimming, closing the largest position first and doing nothing under identical assumptions, and checks the exact orders against the live Phoenix program before anything is signed.
 
@@ -32,7 +32,7 @@ A trader running a cross-margin book on Phoenix perpetuals sees one stress scena
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Phoenix account<br/>mainnet or recovery lab"] --> B["Find the break<br/>smallest adverse move<br/>below maintenance"]
     B --> C["Set the policy<br/>buffer, shocks, locks"]
     C --> D["Search reduce-only plans<br/>Phoenix margin calculator"]
@@ -43,10 +43,6 @@ flowchart LR
     H --> I["Reconcile fills<br/>from program events"]
     I --> J["Receipt<br/>server replay, 13 checks"]
 ```
-
-### Why it belongs on Solana
-
-Phoenix keeps positions, margin and the order book on-chain. Rivorn plans from real account state, scores every candidate with Phoenix's own margin calculator, compiles native reduce-only `PlaceMarketOrder` instructions, simulates them against the live program, and replays execution on the same deployed program binaries. An off-chain venue offers none of these hooks.
 
 ## The recorded result
 
