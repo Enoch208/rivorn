@@ -1,14 +1,20 @@
 # Rivorn
 
-**What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?**
+**What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?** Rivorn finds it, compares it with pro-rata trimming, closing the largest position first and doing nothing under identical assumptions, and checks the exact orders against the live Phoenix program before anything is signed.
+
+[![Rivorn demo cover: on a live Phoenix mainnet account, Rivorn meets the buffer with a $2,934.16 cut against $146,725.63 for closing the position. Download the narrated demo.](docs/media/rivorn-cover.jpg)](docs/media/rivorn-demo.mp4?raw=true)
+
+**[Download the narrated demo · MP4 · 2 min 16 sec](docs/media/rivorn-demo.mp4?raw=true)** · **[Try the app](https://rivorn.vercel.app)** · **[Try a live account](https://rivorn.vercel.app/inspect?example=1)** · **[Open the recovery lab](https://rivorn.vercel.app/lab)**
+
+Built for the Solana Perpetuals and Prediction Markets hackathon, Solana Foundation main track, Perpetuals category. Everything in this repository was built during the hackathon, December 2026.
+
+[For judges](#for-judges) · [Recorded result](#the-recorded-result) · [Real mainnet account](#on-a-real-mainnet-account) · [Judge path](#judge-path-about-three-minutes) · [Architecture](#architecture) · [Decision logic](#decision-logic) · [Verify](#how-to-verify) · [Tests](#tests) · [Honest limits](#honest-limits)
 
 Risk understood. Exposure controlled.
 
 A trader running a cross-margin book on Phoenix perpetuals sees one stress scenario push the account below maintenance margin. Trimming every position by the same percentage also cuts the hedges. Closing the largest position first can overshoot the buffer. Rivorn takes the trader's stress buffer, price shocks and position locks, searches reduce-only plans with the Phoenix margin calculator, and compares its smallest cut in the searched grid with both manual approaches and with holding the account unchanged. It runs the approved orders against the real Phoenix program binaries, reconciles the fills and writes a receipt anyone can replay.
 
-**Live app:** https://rivorn.vercel.app (recovery lab with execution on Phoenix program binaries, plus any Phoenix mainnet account: breaking point, plan and an unsigned mainnet simulation of the plan's orders)
-
-Everything in this repository was built during the Solana Perpetuals and Prediction Markets hackathon, December 2026.
+**Try it yourself.** Open the recovery lab, generate the plan, then lock SOL and press Recompute. Rivorn moves the cut to BTC and ETH, and pro-rata finds no feasible trim at any 1% step. [Open the recovery lab](https://rivorn.vercel.app/lab)
 
 ## For judges
 
@@ -65,6 +71,8 @@ Recorded on 8 December 2026 at 12:38 UTC, account `EfMw…SKne`, snapshot slot 4
 | Do nothing | $0.00 | $0.00 | -$990.54 | No |
 
 Mainnet simulation of Rivorn's order at slot 478994632: the Phoenix program accepted it, 115,308 compute units, and the decoded trader account shows the short going from 2,586.87 to 2,509.27 SOL. `pnpm live:simulate <authority>` reproduces this for any supported account; live accounts trade, so the numbers move with them.
+
+The narrated demo filmed the same account at 14:55 UTC, snapshot slot 479033040: short 2,476.80 SOL, below maintenance margin at a 25% SOL rise. Rivorn cut $2,934.16 against $146,725.63 for closing the position, doing nothing left -$481.75, and the Phoenix program accepted the order in mainnet simulation at slot 479033223 (short 2,476.80 to 2,427.27 SOL).
 
 ## Judge path (about three minutes)
 
