@@ -10,6 +10,17 @@ A trader running a cross-margin book on Phoenix perpetuals sees one stress scena
 
 Everything in this repository was built during the Solana Perpetuals and Prediction Markets hackathon, December 2026.
 
+## For judges
+
+| Question | Answer |
+| --- | --- |
+| Category | Perpetuals: margin and risk engines, liquidations. |
+| Who uses it, and for what | A trader with a cross-margin book on Phoenix perpetuals who sees one price move push the account below maintenance margin and has to decide what to cut, and how little, before it happens. Today the choices are trimming every position by the same percentage, which also cuts the hedges, or closing the largest position, which overshoots. |
+| What works end to end | On any Phoenix mainnet account: read the account, find the adverse move that breaks it, plan the smallest reduce-only cut, compare it four ways, then run the exact orders through an unsigned Solana mainnet simulation that the live Phoenix program accepts. In the recovery lab: execute the orders on Phoenix's program binaries in LiteSVM, reconcile the fills and verify a replayable receipt (13 checks). Both paths are live at https://rivorn.vercel.app. |
+| Why it belongs on Solana | Phoenix keeps positions, margin and the order book on-chain. Rivorn plans from real account state, uses Phoenix's own margin calculator, compiles native reduce-only `PlaceMarketOrder` instructions, simulates them against the live program, and replays execution on the same deployed program binaries. |
+| Evidence | Recorded lab run, same constraint: Rivorn cuts $26,471.30, pro-rata $43,302.00, closing the largest first $59,120.00. Across 36 policies, closing the largest first meets 32 and Rivorn cuts less in all 32. 89 unit and integration tests; 4 browser tests pass against production. The numbers below come from runs, and the limits are written down. |
+| What is new | All of it. Rivorn was started and built during this hackathon. |
+
 ## The recorded result
 
 Recovery lab account: $10,000 USDC collateral, long 1,000 SOL, long 1.2 BTC, short 20 ETH ($144,340.00 gross at the captured marks). Two scenarios: risk-off (SOL -12%, BTC -8%, ETH -9%) and ETH squeeze (ETH +15%, SOL -3%, BTC -1%). Policy: keep at least $2,000 of maintenance surplus in every scenario, slippage limit 1%, modeled cost cap $500.
@@ -130,7 +141,7 @@ One measured pass of the API flow against the deployed app (Vercel, Node runtime
 
 ## Tests
 
-- `pnpm test`: 84 tests in 12 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), breaking point (5), mainnet order simulation requests and results (9), simulation view and approval helpers (9), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
+- `pnpm test`: 89 tests in 14 files. Unit: manual baselines (13: zero cut, margin tiers, whole-position order, ties, locks, rejected closes), breaking point (5), mainnet order simulation requests and results (9), simulation view and approval helpers (9), solver statuses (10), solver structure (6), teaching example (7, a labelled simplified evaluator, never shown as a Phoenix result), validation (4), order-book walk and slippage bounds (5), canonical hashing and bigint money (6), landing evidence helpers (5: policy-sweep summary and glyph seeding). Integration on the Phoenix binaries: fixture exchange (5) and execution (5: completed fills, program refusal, tampered and malformed plans refused unsent, expired plan, receipt replay and forged execution hash).
 - `pnpm e2e`: 4 Playwright tests in Chromium. The entry page's recorded result matches the live solver's headline; the judge path above end to end, including the downloaded receipt's hash; the adverse move ending `PARTIAL`; and SOL plus BTC locked ending `NO_FEASIBLE_PLAN_FOUND` with review blocked. `RIVORN_E2E_URL=https://rivorn.vercel.app pnpm e2e` runs them against the deployment (4/4 passed).
 - Gate before every commit: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
