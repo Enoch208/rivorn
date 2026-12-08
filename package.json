@@ -1,0 +1,33 @@
+{
+  "name": "rivorn",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "pnpm -r build",
+    "programs:fetch": "tsx scripts/fetch-phoenix-programs.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@rivorn/risk-core": "workspace:*",
+    "@rivorn/shared": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "globals": "16.5.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "4.1.12"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
