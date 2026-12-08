@@ -1,6 +1,6 @@
 import { Side } from "@ellipsis-labs/rise";
 import { type FixtureActor, SdkLocalnetContext, orderSizeBaseLots } from "@ellipsis-labs/rise/litesvm";
-import { type Capture, type CapturedMarket, bookFromLevels } from "@rivorn/phoenix-adapter";
+import { type Capture, type CapturedMarket, convertLevel } from "@rivorn/phoenix-adapter";
 import { toBig } from "@rivorn/shared";
 import { fixturePriceOf, mirroredMarketConfig } from "./market-config";
 import type { DemoPosition, RecoveryLab } from "./portfolio";
@@ -15,12 +15,13 @@ const ORDERS_PER_TRANSACTION = 4;
 export interface FixtureExchange {
   readonly ctx: SdkLocalnetContext;
   readonly trader: FixtureActor;
+  readonly maker: FixtureActor;
   readonly capture: Capture;
   readonly lab: RecoveryLab;
   readonly programs: VerifiedPrograms;
 }
 
-const capturedMarket = (capture: Capture, symbol: string): CapturedMarket => {
+export const capturedMarket = (capture: Capture, symbol: string): CapturedMarket => {
   const market = capture.markets.find((candidate) => candidate.config.symbol === symbol);
   if (!market) {
     throw new Error(`capture has no market ${symbol}`);
@@ -44,22 +45,29 @@ const openPosition = async (ctx: SdkLocalnetContext, trader: FixtureActor, maker
   }
 };
 
-const mirrorBook = async (ctx: SdkLocalnetContext, maker: FixtureActor, market: CapturedMarket) => {
-  const symbol = market.config.symbol;
-  const book = bookFromLevels(market.config, market.book, MIRROR_DEPTH);
-  const levels = [
-    ...book.bids.map((level, index) => ({ side: Side.Bid, lots: toBig(level.baseLots), price: market.book.bids[index]?.[0] })),
-    ...book.asks.map((level, index) => ({ side: Side.Ask, lots: toBig(level.baseLots), price: market.book.asks[index]?.[0] })),
-  ];
+export interface MirrorLevel {
+  readonly side: Side;
+  readonly priceUsd: number;
+  readonly priceTicks: bigint;
+  readonly lots: bigint;
+}
+
+export const mirrorLevels = (market: CapturedMarket): MirrorLevel[] => {
+  const convert = (side: "bid" | "ask") => (level: [number, number]): MirrorLevel => {
+    const converted = convertLevel(market.config, side, level);
+    return { side: side === "bid" ? Side.Bid : Side.Ask, priceUsd: level[0], priceTicks: toBig(converted.priceTicks), lots: toBig(converted.baseLots) };
+  };
+  return [
+    ...market.book.bids.slice(0, MIRROR_DEPTH).map(convert("bid")),
+    ...market.book.asks.slice(0, MIRROR_DEPTH).map(convert("ask")),
+  ].filter((level) => level.lots > 0n);
+};
+
+export const placeLevels = async (ctx: SdkLocalnetContext, maker: FixtureActor, symbol: string, levels: readonly MirrorLevel[]) => {
   for (let start = 0; start < levels.length; start += ORDERS_PER_TRANSACTION) {
     const batch = levels.slice(start, start + ORDERS_PER_TRANSACTION);
     const instructions = await Promise.all(
-      batch.map((level) => {
-        if (level.price === undefined) {
-          throw new Error(`${symbol} book level is missing its price`);
-        }
-        return ctx.limitOrderWith(maker, symbol, level.side, orderSizeBaseLots(level.lots), level.price, { postOnly: false });
-      }),
+      batch.map((level) => ctx.limitOrderWith(maker, symbol, level.side, orderSizeBaseLots(level.lots), level.priceUsd, { postOnly: false })),
     );
     await ctx.trySend(instructions, maker);
   }
@@ -81,7 +89,7 @@ export const buildFixtureExchange = async (capture: Capture, lab: RecoveryLab, p
     await openPosition(ctx, trader, maker, capture, position);
   }
   for (const market of markets) {
-    await mirrorBook(ctx, maker, market);
+    await placeLevels(ctx, maker, market.config.symbol, mirrorLevels(market));
   }
-  return { ctx, trader, capture, lab, programs };
+  return { ctx, trader, maker, capture, lab, programs };
 };

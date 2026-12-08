@@ -79,14 +79,13 @@ export const marketParamsFromConfig = (config: MarketConfig, markPriceTicks: big
   isolatedOnly: config.isolatedOnly,
 });
 
-export const bookFromLevels = (config: MarketConfig, levels: z.infer<typeof BookLevelsSchema>, depth: number): Book => {
-  const convert = (side: "bid" | "ask") => ([price, size]: [number, number]) => ({
-    priceTicks: BigInt(priceUsdToTicksWithMarketParams(price.toString(), scaleOf(config), side === "bid" ? "floor" : "ceil")).toString(),
-    baseLots: BigInt(baseUnitsToBaseLotsWithMarketParams(size.toString(), scaleOf(config))).toString(),
-  });
-  return {
-    symbol: config.symbol,
-    bids: levels.bids.slice(0, depth).map(convert("bid")).filter((level) => level.baseLots !== "0"),
-    asks: levels.asks.slice(0, depth).map(convert("ask")).filter((level) => level.baseLots !== "0"),
-  };
-};
+export const convertLevel = (config: MarketConfig, side: "bid" | "ask", [price, size]: [number, number]) => ({
+  priceTicks: BigInt(priceUsdToTicksWithMarketParams(price.toString(), scaleOf(config), side === "bid" ? "floor" : "ceil")).toString(),
+  baseLots: BigInt(baseUnitsToBaseLotsWithMarketParams(size.toString(), scaleOf(config))).toString(),
+});
+
+export const bookFromLevels = (config: MarketConfig, levels: z.infer<typeof BookLevelsSchema>, depth: number): Book => ({
+  symbol: config.symbol,
+  bids: levels.bids.slice(0, depth).map((level) => convertLevel(config, "bid", level)).filter((level) => level.baseLots !== "0"),
+  asks: levels.asks.slice(0, depth).map((level) => convertLevel(config, "ask", level)).filter((level) => level.baseLots !== "0"),
+});

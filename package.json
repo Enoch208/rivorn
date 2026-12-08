@@ -11,13 +11,16 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build": "pnpm -r build",
-    "programs:fetch": "pnpm --filter @rivorn/sandbox exec tsx scripts/fetch-programs.ts",
-    "markets:capture": "pnpm --filter @rivorn/sandbox exec tsx scripts/capture-markets.ts",
-    "lab:plan": "pnpm --filter @rivorn/sandbox exec tsx scripts/plan-lab.ts"
+    "programs:fetch": "tsx packages/sandbox/scripts/fetch-programs.ts",
+    "markets:capture": "tsx packages/sandbox/scripts/capture-markets.ts",
+    "lab:plan": "tsx packages/sandbox/scripts/plan-lab.ts",
+    "lab:run": "tsx packages/sandbox/scripts/run-lab.ts",
+    "receipt:verify": "tsx packages/sandbox/scripts/verify-receipt.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@rivorn/phoenix-adapter": "workspace:*",
+    "@rivorn/receipts": "workspace:*",
     "@rivorn/risk-core": "workspace:*",
     "@rivorn/sandbox": "workspace:*",
     "@rivorn/shared": "workspace:*",

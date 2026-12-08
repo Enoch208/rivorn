@@ -1,0 +1,617 @@
+{
+  "createdAtMs": 1796693590537,
+  "environment": "LOCAL_PHOENIX_VM",
+  "execution": {
+    "environment": "LOCAL_PHOENIX_VM",
+    "marketCondition": "AS_PLANNED",
+    "marketConditionNote": null,
+    "observedAfter": [
+      {
+        "effectiveCollateralAtoms": "3974024377",
+        "maintenanceMarginAtoms": "1764442500",
+        "maintenanceSurplusAtoms": "2209581877",
+        "meetsPolicy": true,
+        "riskTier": "safe",
+        "scenarioId": "risk-off"
+      },
+      {
+        "effectiveCollateralAtoms": "4021184377",
+        "maintenanceMarginAtoms": "2013222000",
+        "maintenanceSurplusAtoms": "2007962377",
+        "meetsPolicy": true,
+        "riskTier": "atRisk",
+        "scenarioId": "eth-squeeze"
+      }
+    ],
+    "observedFeeAtoms": "9264223",
+    "observedGrossReducedAtoms": "26471300000",
+    "observedMeetsPolicy": true,
+    "orders": [
+      {
+        "averagePriceTicks": "5911",
+        "computeUnits": "58114",
+        "errorMessage": null,
+        "errorName": null,
+        "expectedFeeAtoms": "8275984",
+        "expectedFillPriceTicks": "5911",
+        "filledLots": "40000",
+        "fills": [
+          {
+            "baseLots": "1450",
+            "priceTicks": "5913",
+            "quoteAtoms": "857385000"
+          },
+          {
+            "baseLots": "13776",
+            "priceTicks": "5912",
+            "quoteAtoms": "8144371200"
+          },
+          {
+            "baseLots": "24774",
+            "priceTicks": "5911",
+            "quoteAtoms": "14643911400"
+          }
+        ],
+        "order": {
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "9opTmkhJ7LPRRjw84BGNaNGnDmQJ5yN7r6Twi35DqmMS",
+              "signer": true,
+              "writable": false
+            },
+            {
+              "address": "9uRhuG8jLN2gd3kCYLJ8h2id378LPqRT9DLnRqoj3pda",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "FhF3zKVUoeghpk5azZeHvWL7wHmv6uo17VMoHio5jW6r",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "H7yxify929LB8QhvedmB7JtaP4Nov4BoMGrXw2TiE2Js",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "3f8JqNXetnagy5M1huGxXk82iNypUnzs9CjNmcLd3xF2",
+              "signer": false,
+              "writable": true
+            }
+          ],
+          "clientOrderId": "1",
+          "dataHex": "5a76c0fcc0632791020101dd16000000000000409c00000000000000409c0000000000000000000000000000000001000000000000000000000000000000008000",
+          "index": 0,
+          "inspection": [
+            {
+              "detail": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "id": "program",
+              "label": "Program is the allowlisted Phoenix program",
+              "passed": true
+            },
+            {
+              "detail": "9opTmkhJ7LPRRjw84BGNaNGnDmQJ5yN7r6Twi35DqmMS",
+              "id": "signer",
+              "label": "Only the trader authority signs",
+              "passed": true
+            },
+            {
+              "detail": "9uRhuG8jLN2gd3kCYLJ8h2id378LPqRT9DLnRqoj3pda",
+              "id": "trader-account",
+              "label": "Writes the expected trader account",
+              "passed": true
+            },
+            {
+              "detail": "H7yxify929LB8QhvedmB7JtaP4Nov4BoMGrXw2TiE2Js",
+              "id": "market",
+              "label": "Targets the SOL orderbook and spline",
+              "passed": true
+            },
+            {
+              "detail": "10 accounts, all expected",
+              "id": "accounts",
+              "label": "No unexpected accounts",
+              "passed": true
+            },
+            {
+              "detail": "no lamport or token transfer accounts",
+              "id": "transfers",
+              "label": "No system or token program in the instruction",
+              "passed": true
+            },
+            {
+              "detail": "side ask, 40000 lots, limit 5853 ticks, min fill 40000, flags 128",
+              "id": "packet",
+              "label": "Decoded order is reduce-only, price-bounded and all-or-none",
+              "passed": true
+            }
+          ],
+          "inspectionPassed": true,
+          "instruction": "PlaceMarketOrder",
+          "instructionHash": "fe5da24d60442e270d477e2ec1f860ca25fec763e43b11348a7383045e3f8f94",
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "side": "SELL",
+          "symbol": "SOL"
+        },
+        "outcome": "FILLED",
+        "positionAfterLots": "60000",
+        "positionBeforeLots": "100000",
+        "signature": "4aHJQUa24sGpMaewAFiLVtyQLatqzchJQu8fiC8NyNHwAdCrGTamgemSYLVdhxen34zTgiRufCeGPD8xTeAUGYDJ",
+        "takerFeeAtoms": "8275984"
+      },
+      {
+        "averagePriceTicks": "47059",
+        "computeUnits": "42095",
+        "errorMessage": null,
+        "errorName": null,
+        "expectedFeeAtoms": "988239",
+        "expectedFillPriceTicks": "47059",
+        "filledLots": "600",
+        "fills": [
+          {
+            "baseLots": "600",
+            "priceTicks": "47059",
+            "quoteAtoms": "2823540000"
+          }
+        ],
+        "order": {
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "9opTmkhJ7LPRRjw84BGNaNGnDmQJ5yN7r6Twi35DqmMS",
+              "signer": true,
+              "writable": false
+            },
+            {
+              "address": "9uRhuG8jLN2gd3kCYLJ8h2id378LPqRT9DLnRqoj3pda",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "FhF3zKVUoeghpk5azZeHvWL7wHmv6uo17VMoHio5jW6r",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "FevJca3j8tXrNvKyfisEFDky2qv7QA2GENwZiWWtjkrp",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "address": "Eb64ViBFb6VyzdvuEbE1QQpFG1B6CLD883E8jTPhutFT",
+              "signer": false,
+              "writable": true
+            }
+          ],
+          "clientOrderId": "2",
+          "dataHex": "5a76c0fcc0632791020101f9b500000000000058020000000000000058020000000000000000000000000000000002000000000000000000000000000000008000",
+          "index": 1,
+          "inspection": [
+            {
+              "detail": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "id": "program",
+              "label": "Program is the allowlisted Phoenix program",
+              "passed": true
+            },
+            {
+              "detail": "9opTmkhJ7LPRRjw84BGNaNGnDmQJ5yN7r6Twi35DqmMS",
+              "id": "signer",
+              "label": "Only the trader authority signs",
+              "passed": true
+            },
+            {
+              "detail": "9uRhuG8jLN2gd3kCYLJ8h2id378LPqRT9DLnRqoj3pda",
+              "id": "trader-account",
+              "label": "Writes the expected trader account",
+              "passed": true
+            },
+            {
+              "detail": "FevJca3j8tXrNvKyfisEFDky2qv7QA2GENwZiWWtjkrp",
+              "id": "market",
+              "label": "Targets the BTC orderbook and spline",
+              "passed": true
+            },
+            {
+              "detail": "10 accounts, all expected",
+              "id": "accounts",
+              "label": "No unexpected accounts",
+              "passed": true
+            },
+            {
+              "detail": "no lamport or token transfer accounts",
+              "id": "transfers",
+              "label": "No system or token program in the instruction",
+              "passed": true
+            },
+            {
+              "detail": "side ask, 600 lots, limit 46585 ticks, min fill 600, flags 128",
+              "id": "packet",
+              "label": "Decoded order is reduce-only, price-bounded and all-or-none",
+              "passed": true
+            }
+          ],
+          "inspectionPassed": true,
+          "instruction": "PlaceMarketOrder",
+          "instructionHash": "f5454d5fe9a0f5a59f3d7e38c4304a73223ef5017e4c1a0f46ed6f707aa906ec",
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "side": "SELL",
+          "symbol": "BTC"
+        },
+        "outcome": "FILLED",
+        "positionAfterLots": "11400",
+        "positionBeforeLots": "12000",
+        "signature": "b7WzVdP9Nsx1brCNCeEeCbuFKUpvGh2K9mbJT4Je5VC52hDwdpQNNu8TmwDTDsrG8jkq1T2VBj5mqFdqmB9PK6n",
+        "takerFeeAtoms": "988239"
+      }
+    ],
+    "planId": "plan_6545fac5bcc69de7",
+    "postStateHash": "a9b3339cbf424ff9a905b7e65ace75cae6efb8c8a5148de8d92fc81db2efd310",
+    "preStateHash": "0b2da4204211dc16984baf3083430c4396697158e5a8399a358d8535dfb6801b",
+    "preStateMatches": true,
+    "reasonCodes": [
+      "ALL_ORDERS_FILLED"
+    ],
+    "schemaVersion": 1,
+    "snapshotHash": "0b2da4204211dc16984baf3083430c4396697158e5a8399a358d8535dfb6801b",
+    "sourceLabel": "Phoenix program binaries in LiteSVM (local)",
+    "status": "COMPLETED",
+    "timings": {
+      "executeMs": 63.79091600000038,
+      "rebuildMs": 1487.854375,
+      "reconcileMs": 8.792374999999993
+    }
+  },
+  "executionHash": "0b097c0b3b2a5124a75dd599d5c5340785fd4a75a6b4fd56201c038d3f620ab8",
+  "inputs": {
+    "captureHash": "2dd8a73e1b0bfc87591a088644affcdbe434dda2a1fa56fedc26dbaf44feadfc",
+    "labHash": "a237c958a14802a071f0937535187315455a814d6edfc198a8248a651911478a",
+    "policy": {
+      "lockedSymbols": [],
+      "maxExecutionCostAtoms": "500000000",
+      "maxGrossReductionBps": 10000,
+      "maxSlippageBps": 100,
+      "minStressBufferAtoms": "2000000000"
+    },
+    "programs": [
+      {
+        "file": "phoenix_eternal.so",
+        "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+        "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698"
+      },
+      {
+        "file": "phoenix_ember_program.so",
+        "programId": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+        "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0"
+      },
+      {
+        "file": "phoenix_hawkeye.so",
+        "programId": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+        "sha256": "20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84"
+      },
+      {
+        "file": "phoenix_flight.so",
+        "programId": "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+        "sha256": "4346e812ddcd996c2d924a462099f73e27a61e0416ee181343b4621c47f27b08"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "risk-off",
+        "label": "Risk-off: SOL -12%, BTC -8%, ETH -9%",
+        "shockBpsBySymbol": {
+          "BTC": -800,
+          "ETH": -900,
+          "SOL": -1200
+        }
+      },
+      {
+        "id": "eth-squeeze",
+        "label": "ETH squeeze: ETH +15%, SOL -3%, BTC -1%",
+        "shockBpsBySymbol": {
+          "BTC": -100,
+          "ETH": 1500,
+          "SOL": -300
+        }
+      }
+    ],
+    "snapshotHash": "0b2da4204211dc16984baf3083430c4396697158e5a8399a358d8535dfb6801b"
+  },
+  "kind": "rivorn.recovery-receipt",
+  "plan": {
+    "actions": [
+      {
+        "baseLots": "40000",
+        "costAtoms": "10608384",
+        "expectedFillPriceTicks": "5911",
+        "feeAtoms": "8275984",
+        "minimumFillLots": "40000",
+        "notionalAtMarkAtoms": "23648000000",
+        "priceLimitTicks": "5853",
+        "reduceOnly": true,
+        "side": "SELL",
+        "symbol": "SOL",
+        "worstLevelPriceTicks": "5911"
+      },
+      {
+        "baseLots": "600",
+        "costAtoms": "988239",
+        "expectedFillPriceTicks": "47059",
+        "feeAtoms": "988239",
+        "minimumFillLots": "600",
+        "notionalAtMarkAtoms": "2823300000",
+        "priceLimitTicks": "46585",
+        "reduceOnly": true,
+        "side": "SELL",
+        "symbol": "BTC",
+        "worstLevelPriceTicks": "47059"
+      }
+    ],
+    "before": [
+      {
+        "effectiveCollateralAtoms": "919481000",
+        "maintenanceMarginAtoms": "2213070000",
+        "maintenanceSurplusAtoms": "-1293589000",
+        "meetsPolicy": false,
+        "riskTier": "liquidatable",
+        "scenarioId": "risk-off"
+      },
+      {
+        "effectiveCollateralAtoms": "3292281000",
+        "maintenanceMarginAtoms": "2506880000",
+        "maintenanceSurplusAtoms": "785401000",
+        "meetsPolicy": false,
+        "riskTier": "cancellable",
+        "scenarioId": "eth-squeeze"
+      }
+    ],
+    "closestCandidate": null,
+    "comparison": {
+      "comparable": true,
+      "exposurePreservedVsProRataAtoms": "16830700000",
+      "fullClose": {
+        "candidatesEvaluated": 1,
+        "costAtoms": "81748129",
+        "feasible": true,
+        "granularity": "close every unlocked position",
+        "grossReducedAtoms": "144340000000",
+        "grossRetainedAtoms": "0",
+        "lotsBySymbol": {
+          "BTC": "12000",
+          "ETH": "20000",
+          "SOL": "100000"
+        },
+        "reason": null,
+        "results": [
+          {
+            "effectiveCollateralAtoms": "9858162171",
+            "maintenanceMarginAtoms": "0",
+            "maintenanceSurplusAtoms": "9858162171",
+            "meetsPolicy": true,
+            "riskTier": "safe",
+            "scenarioId": "risk-off"
+          },
+          {
+            "effectiveCollateralAtoms": "9858162171",
+            "maintenanceMarginAtoms": "0",
+            "maintenanceSurplusAtoms": "9858162171",
+            "meetsPolicy": true,
+            "riskTier": "safe",
+            "scenarioId": "eth-squeeze"
+          }
+        ],
+        "strategy": "FULL_CLOSE",
+        "trimBps": 10000,
+        "worstSurplusAtoms": "9858162171"
+      },
+      "note": "Both plans use the same snapshot, scenarios, fees, book and policy.",
+      "proRata": {
+        "candidatesEvaluated": 30,
+        "costAtoms": "19553000",
+        "feasible": true,
+        "granularity": "equal % of every unlocked position, 1% steps",
+        "grossReducedAtoms": "43302000000",
+        "grossRetainedAtoms": "101038000000",
+        "lotsBySymbol": {
+          "BTC": "3600",
+          "ETH": "6000",
+          "SOL": "30000"
+        },
+        "reason": null,
+        "results": [
+          {
+            "effectiveCollateralAtoms": "3606724600",
+            "maintenanceMarginAtoms": "1549149000",
+            "maintenanceSurplusAtoms": "2057575600",
+            "meetsPolicy": true,
+            "riskTier": "safe",
+            "scenarioId": "risk-off"
+          },
+          {
+            "effectiveCollateralAtoms": "5267684600",
+            "maintenanceMarginAtoms": "1754816000",
+            "maintenanceSurplusAtoms": "3512868600",
+            "meetsPolicy": true,
+            "riskTier": "safe",
+            "scenarioId": "eth-squeeze"
+          }
+        ],
+        "strategy": "PRO_RATA",
+        "trimBps": 3000,
+        "worstSurplusAtoms": "2057575600"
+      },
+      "reductionSavedVsProRataBps": 3886,
+      "rivorn": {
+        "candidatesEvaluated": 417,
+        "costAtoms": "11596623",
+        "feasible": true,
+        "granularity": "5% grid per position, refined at 1%",
+        "grossReducedAtoms": "26471300000",
+        "grossRetainedAtoms": "117868700000",
+        "lotsBySymbol": {
+          "BTC": "600",
+          "ETH": "0",
+          "SOL": "40000"
+        },
+        "reason": null,
+        "results": [
+          {
+            "effectiveCollateralAtoms": "3972356777",
+            "maintenanceMarginAtoms": "1764442500",
+            "maintenanceSurplusAtoms": "2207914277",
+            "meetsPolicy": true,
+            "riskTier": "safe",
+            "scenarioId": "risk-off"
+          },
+          {
+            "effectiveCollateralAtoms": "4019516777",
+            "maintenanceMarginAtoms": "2013222000",
+            "maintenanceSurplusAtoms": "2006294777",
+            "meetsPolicy": true,
+            "riskTier": "atRisk",
+            "scenarioId": "eth-squeeze"
+          }
+        ],
+        "strategy": "RIVORN",
+        "trimBps": null,
+        "worstSurplusAtoms": "2006294777"
+      }
+    },
+    "createdAtMs": 1796693588876,
+    "environment": "LOCAL_PHOENIX_VM",
+    "estimatedExecutionCostAtoms": "11596623",
+    "expiresAtMs": 1796693708876,
+    "grossExposureBeforeAtoms": "144340000000",
+    "grossExposureReducedAtoms": "26471300000",
+    "grossExposureRetainedAtoms": "117868700000",
+    "id": "plan_6545fac5bcc69de7",
+    "modelVersion": "rivorn-risk-core/1",
+    "objective": "MIN_GROSS_REDUCED_THEN_COST_THEN_ORDER_COUNT_THEN_SYMBOL",
+    "policyHash": "4e1fa1bd1b54b65b966fce92ce06241ee00506453767e1a58fa94ed9538fb987",
+    "projectedAfter": [
+      {
+        "effectiveCollateralAtoms": "3972356777",
+        "maintenanceMarginAtoms": "1764442500",
+        "maintenanceSurplusAtoms": "2207914277",
+        "meetsPolicy": true,
+        "riskTier": "safe",
+        "scenarioId": "risk-off"
+      },
+      {
+        "effectiveCollateralAtoms": "4019516777",
+        "maintenanceMarginAtoms": "2013222000",
+        "maintenanceSurplusAtoms": "2006294777",
+        "meetsPolicy": true,
+        "riskTier": "atRisk",
+        "scenarioId": "eth-squeeze"
+      }
+    ],
+    "reasonCodes": [
+      "FEASIBLE_PLAN_FOUND"
+    ],
+    "residualStates": [
+      {
+        "filledSymbols": [
+          "SOL"
+        ],
+        "meetsPolicy": false,
+        "results": [
+          {
+            "effectiveCollateralAtoms": "3747205016",
+            "maintenanceMarginAtoms": "1796910000",
+            "maintenanceSurplusAtoms": "1950295016",
+            "meetsPolicy": false,
+            "riskTier": "safe",
+            "scenarioId": "risk-off"
+          },
+          {
+            "effectiveCollateralAtoms": "3992005016",
+            "maintenanceMarginAtoms": "2048160000",
+            "maintenanceSurplusAtoms": "1943845016",
+            "meetsPolicy": false,
+            "riskTier": "atRisk",
+            "scenarioId": "eth-squeeze"
+          }
+        ]
+      }
+    ],
+    "scenarioSetHash": "0241f49accc11bcf71c4a7c5e992bd61d73949b46ff4f1d1eac067a8bc35ce86",
+    "schemaVersion": 1,
+    "search": {
+      "candidatesAfterPrefilter": 9260,
+      "candidatesEvaluated": 382,
+      "candidatesInGrid": 9260,
+      "elapsedMs": 56.58591699999988,
+      "exhaustiveWithinGrid": true,
+      "gridStepBps": 500,
+      "refineStepBps": 100,
+      "refinementCandidatesEvaluated": 35,
+      "stoppedBy": "FIRST_FEASIBLE_IN_OBJECTIVE_ORDER"
+    },
+    "snapshotHash": "0b2da4204211dc16984baf3083430c4396697158e5a8399a358d8535dfb6801b",
+    "status": "FEASIBLE"
+  },
+  "planHash": "26bcc5512ebea2d55e8554266b4f1b1b33e75efc13de750189b59672453b2f1c",
+  "receiptHash": "27831687c998f89ddfa4b1eef12448f3467783163a70ff54bb13201af133d178",
+  "receiptId": "rcpt_27831687c998f89d",
+  "receiptVersion": "rivorn-receipt/1",
+  "schemaVersion": 1,
+  "sourceLabel": "Phoenix program binaries in LiteSVM (local)",
+  "verification": {
+    "command": "pnpm receipt:verify <receipt.json>",
+    "note": "Recomputes every hash, rebuilds the Phoenix sandbox from the pinned capture and programs, re-plans with the recorded policy and scenarios, re-executes, and compares fills, post-state and scenario results."
+  },
+  "versions": {
+    "model": "rivorn-risk-core/1",
+    "sdk": "@ellipsis-labs/rise@0.14.1"
+  }
+}

@@ -1,4 +1,5 @@
 export * from "./capture";
+export * from "./compiled";
 export * from "./evaluator";
 export * from "./inspect";
 export * from "./live";

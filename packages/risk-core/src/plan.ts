@@ -119,3 +119,5 @@ export const planRecovery = (request: PlanRequest): Plan => {
     reasonCodes: [...outcome.reasonCodes],
   };
 };
+
+export const planFingerprint = (plan: Plan): string => canonicalHash({ ...plan, search: { ...plan.search, elapsedMs: 0 } });

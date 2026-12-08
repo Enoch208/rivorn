@@ -14,6 +14,9 @@ importers:
       '@rivorn/phoenix-adapter':
         specifier: workspace:*
         version: link:packages/phoenix-adapter
+      '@rivorn/receipts':
+        specifier: workspace:*
+        version: link:packages/receipts
       '@rivorn/risk-core':
         specifier: workspace:*
         version: link:packages/risk-core
@@ -47,12 +50,33 @@ importers:
 
   apps/web:
     dependencies:
+      '@ellipsis-labs/rise':
+        specifier: 0.14.1
+        version: 0.14.1(@types/react@19.3.3)(litesvm@1.4.1(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)
       '@fontsource-variable/geist-mono':
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/open-sauce-one':
         specifier: 5.3.0
         version: 5.3.0
+      '@rivorn/phoenix-adapter':
+        specifier: workspace:*
+        version: link:../../packages/phoenix-adapter
+      '@rivorn/receipts':
+        specifier: workspace:*
+        version: link:../../packages/receipts
+      '@rivorn/risk-core':
+        specifier: workspace:*
+        version: link:../../packages/risk-core
+      '@rivorn/sandbox':
+        specifier: workspace:*
+        version: link:../../packages/sandbox
+      '@rivorn/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      litesvm:
+        specifier: 1.4.1
+        version: 1.4.1(typescript@5.9.3)
       lucide-react:
         specifier: 1.87.0
         version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
@@ -109,6 +133,21 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/receipts:
+    dependencies:
+      '@rivorn/phoenix-adapter':
+        specifier: workspace:*
+        version: link:../phoenix-adapter
+      '@rivorn/risk-core':
+        specifier: workspace:*
+        version: link:../risk-core
+      '@rivorn/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/risk-core:
     dependencies:
       '@rivorn/shared':
@@ -126,6 +165,9 @@ importers:
       '@rivorn/phoenix-adapter':
         specifier: workspace:*
         version: link:../phoenix-adapter
+      '@rivorn/receipts':
+        specifier: workspace:*
+        version: link:../receipts
       '@rivorn/risk-core':
         specifier: workspace:*
         version: link:../risk-core
