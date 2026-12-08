@@ -2,41 +2,31 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MarketCondition } from "@rivorn/receipts";
-import { stageNames, type StageName } from "@/components/workstation/AppFrame";
+import { liveStageNames, stageNames, type StageName } from "@/components/workstation/AppFrame";
 import { API_ROUTES, ExecuteRequestSchema, ExecuteResponseSchema, PlanRequestSchema, PlanResponseSchema,
-  type ExecuteResponse, type PlanRequestBody, type PlanResponse, type WorkspaceResponse } from "@/lib/contracts";
+  type ExecuteResponse, type WorkspaceResponse } from "@/lib/contracts";
+import type { SimulationResponse } from "../simulation-contract";
+import { approvalBlock, type Planned } from "./approval";
 import { initialDraft, validateDraft, type Draft } from "./draft";
-import { request, errorMessage } from "./http";
+import { request, errorMessage, simulateOrders } from "./http";
 
-export interface Planned {
-  readonly inputs: PlanRequestBody;
-  readonly response: PlanResponse;
-}
-
-export function approvalBlock(workspace: WorkspaceResponse, prepared: Planned) {
-  if (!workspace.executable || workspace.mode !== "RECOVERY_LAB") return workspace.executionNote || "Execution is unavailable in this workspace.";
-  const { plan, orders, ordersNote } = prepared.response;
-  if (plan.status !== "FEASIBLE" || !plan.actions.length) return "A feasible plan with reduce-only actions is required.";
-  if (!orders.length) return ordersNote || "No compiled orders available.";
-  if (orders.length !== plan.actions.length || orders.some((order, index) =>
-    order.index !== index || order.symbol !== plan.actions[index].symbol || order.side !== plan.actions[index].side)) return "Compiled orders do not match the plan actions.";
-  if (orders.some(order => !order.inspectionPassed || !order.inspection.length || order.inspection.some(check => !check.passed))) {
-    return "Every compiled order must pass inspection.";
-  }
-}
+export type { Planned } from "./approval";
 
 export function useWorkspace(workspace: WorkspaceResponse) {
+  const live = workspace.mode === "LIVE_READ_ONLY";
+  const stages: readonly StageName[] = live ? liveStageNames : stageNames;
   const [navigation, setNavigation] = useState<{ readonly stage: StageName; readonly furthest: number }>({ stage: "Portfolio", furthest: 0 });
   const { stage, furthest } = navigation;
   function show(next: StageName, newPlan = false) {
-    const index = stageNames.indexOf(next);
+    const index = stages.indexOf(next);
     setNavigation(previous => ({ stage: next, furthest: newPlan ? index : Math.max(previous.furthest, index) }));
   }
   const [draft, setDraft] = useState(() => initialDraft(workspace));
   const [prepared, setPrepared] = useState<Planned>();
   const [stale, setStale] = useState(false);
   const [result, setResult] = useState<ExecuteResponse>();
-  const [pending, setPending] = useState<"plan" | "execute">();
+  const [liveApproval, setLiveApproval] = useState<{ planId: string; evidence?: SimulationResponse }>();
+  const [pending, setPending] = useState<"plan" | "execute" | "simulate">();
   const [error, setError] = useState("");
   const active = useRef<AbortController | null>(null);
   const valid = validateDraft(draft);
@@ -47,6 +37,7 @@ export function useWorkspace(workspace: WorkspaceResponse) {
     setDraft(next);
     setStale(Boolean(prepared));
     setResult(undefined);
+    setLiveApproval(undefined);
     setError("");
   }
   function lock(symbol: string, locked: boolean) {
@@ -60,6 +51,7 @@ export function useWorkspace(workspace: WorkspaceResponse) {
     setPending("plan");
     setStale(Boolean(prepared));
     setResult(undefined);
+    setLiveApproval(undefined);
     setError("");
     if (prepared) show("Plan", true);
     try {
@@ -77,11 +69,17 @@ export function useWorkspace(workspace: WorkspaceResponse) {
     }
   }
 
-  async function execute(confirmed: boolean, marketCondition: MarketCondition) {
+  async function approve(confirmed: boolean, marketCondition: MarketCondition) {
     if (!prepared || !confirmed || stale || result || active.current || stage !== "Review") return;
     const { plan } = prepared.response;
     const reason = approvalBlock(workspace, prepared) ?? (Date.now() >= plan.expiresAtMs ? "Plan expired; recompute" : undefined);
     if (reason) { setError(reason); return; }
+    if (live) {
+      if (!liveApproval) setLiveApproval({ planId: plan.id });
+      setError("");
+      show("Simulate");
+      return;
+    }
     const controller = new AbortController();
     active.current = controller;
     setPending("execute");
@@ -99,20 +97,43 @@ export function useWorkspace(workspace: WorkspaceResponse) {
     }
   }
 
+  async function simulate() {
+    if (!live || !prepared || !liveApproval || liveApproval.evidence || stale || active.current || stage !== "Simulate") return;
+    const { plan } = prepared.response;
+    if (liveApproval.planId !== plan.id || Date.now() >= plan.expiresAtMs) {
+      setError("Approval expired. Read the live account again and review a fresh plan.");
+      return;
+    }
+    const controller = new AbortController();
+    active.current = controller;
+    setPending("simulate");
+    setError("");
+    try {
+      const evidence = await simulateOrders(prepared.inputs.snapshot.account, plan.actions, controller.signal);
+      if (!controller.signal.aborted) setLiveApproval({ planId: plan.id, evidence });
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(errorMessage(cause));
+    } finally {
+      active.current = null;
+      if (!controller.signal.aborted) setPending(undefined);
+    }
+  }
+
   const reviewReason = !prepared ? "Generate a recovery plan first." : stale ? "Recompute the superseded plan."
     : prepared.response.plan.status !== "FEASIBLE" || !prepared.response.plan.actions.length ? "Review requires a feasible plan with actions." : undefined;
   const blocked: Partial<Record<StageName, string>> = {
     Plan: prepared ? undefined : "Generate a recovery plan first.",
     Review: reviewReason,
+    Simulate: liveApproval ? undefined : "Approve the reviewed order set to simulate.",
     Execute: result ? undefined : !workspace.executable ? workspace.executionNote : "Approve the reviewed order set to execute.",
     Receipt: result ? undefined : !workspace.executable ? workspace.executionNote : "A returned execution receipt is required.",
   };
   function navigate(next: StageName) {
-    if (active.current || blocked[next] || next === stage) return;
+    if (active.current || !stages.includes(next) || blocked[next] || next === stage) return;
     setError("");
     show(next);
   }
-  return { stage, furthest, draft, prepared, stale, result, pending, error, valid, edit, lock, generate, execute, blocked, navigate };
+  return { stage, stages, furthest, draft, prepared, stale, result, liveApproval, pending, error, valid, edit, lock, generate, approve, simulate, blocked, navigate };
 }
 
 export type WorkspaceFlow = ReturnType<typeof useWorkspace>;

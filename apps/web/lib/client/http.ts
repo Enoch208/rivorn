@@ -1,5 +1,8 @@
 import type { z } from "zod";
+import type { Snapshot } from "@rivorn/phoenix-adapter";
+import type { Reduction } from "@rivorn/risk-core";
 import { ApiErrorSchema } from "@/lib/contracts";
+import { matchesApprovedOrders } from "./simulation";
 
 export async function request<T>(url: string, schema: z.ZodType<T>, body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
@@ -30,3 +33,11 @@ export async function request<T>(url: string, schema: z.ZodType<T>, body?: unkno
 }
 
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : "The request failed.";
+
+export async function simulateOrders(account: Snapshot["account"], reductions: readonly Reduction[], signal: AbortSignal) {
+  const { SimulationRequestSchema, SimulationResponseSchema } = await import("../simulation-contract");
+  const body = SimulationRequestSchema.parse({ authority: account.authority, reductions });
+  const evidence = await request("/api/accounts/simulate", SimulationResponseSchema, body, signal);
+  if (!matchesApprovedOrders(evidence, account, reductions)) throw new Error("INVALID_RESPONSE · Simulation differs from the approved account or orders.");
+  return evidence;
+}
