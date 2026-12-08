@@ -35,7 +35,8 @@
 .chart-legend, .chart-group, .chart-group h3, .chart-values { grid-column: 1 / -1; }
 .chart-group, .chart-values { display: grid; grid-template-columns: subgrid; }
 .chart-group { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-rule); }
-.chart-group h3 { font-weight: 500; font-size: var(--text-label); margin-bottom: 8px; }
+.chart-group h3 { font-weight: 500; font-size: var(--text-label); margin-bottom: 4px; }
+.chart-group .chart-tiers { grid-column: 1 / -1; margin-bottom: 8px; }
 .chart-values { align-items: start; }
 .chart-series, .chart-amounts { display: grid; font-size: var(--text-micro); }
 .chart-amounts { text-align: right; }

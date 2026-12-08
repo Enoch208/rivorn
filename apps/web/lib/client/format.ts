@@ -14,3 +14,13 @@ export function marketFormat(snapshot: Snapshot, symbol: string) {
 }
 
 export const displayedPrice = (value: string | null) => value === null ? "Unavailable" : value.startsWith("$") ? value : "$" + value;
+
+const riskTierLabels: Record<string, string> = {
+  safe: "Meets initial margin",
+  atrisk: "Below initial margin",
+  cancellable: "Below cancel-order margin",
+  liquidatable: "Below maintenance margin",
+  backstopliquidatable: "Below backstop margin",
+  highrisk: "Below high-risk margin",
+};
+export const riskTierLabel = (tier: string) => riskTierLabels[tier.toLowerCase()] ?? tier;

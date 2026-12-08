@@ -1,6 +1,7 @@
 import { formatUsd } from "@rivorn/shared";
 import { useId } from "react";
 import { Panel } from "@/components/ui/Panel";
+import { riskTierLabel } from "@/lib/client/format";
 
 export interface SurplusScenario {
   readonly id: string;
@@ -8,6 +9,9 @@ export interface SurplusScenario {
   readonly before?: bigint;
   readonly projected?: bigint;
   readonly observed?: bigint;
+  readonly beforeTier?: string;
+  readonly projectedTier?: string;
+  readonly observedTier?: string;
 }
 
 export interface SurplusChartProps {
@@ -16,9 +20,9 @@ export interface SurplusChartProps {
 }
 
 const series = [
-  { key: "before", label: "Before" },
-  { key: "projected", label: "Projected" },
-  { key: "observed", label: "Observed" },
+  { key: "before", tierKey: "beforeTier", label: "Before" },
+  { key: "projected", tierKey: "projectedTier", label: "Projected" },
+  { key: "observed", tierKey: "observedTier", label: "Observed" },
 ] as const;
 
 interface GroupProps {
@@ -33,11 +37,16 @@ function ScenarioBars({ scenario, buffer, position }: GroupProps) {
     const value = scenario[item.key];
     return value == null ? [] : [{ ...item, value }];
   });
+  const tiers = series.flatMap(item => {
+    const tier = scenario[item.tierKey];
+    return tier ? [item.label + ": " + riskTierLabel(tier)] : [];
+  });
   const zero = position(0n);
   const threshold = position(buffer);
   return (
     <div className="chart-group">
       <h3>{scenario.label}</h3>
+      {tiers.length > 0 && <p className="helper chart-tiers">{tiers.join(" · ")}</p>}
       <div className="chart-values">
         <div aria-hidden="true" className="chart-series">{bars.map(bar => <span key={bar.key}>{bar.label}</span>)}</div>
         <svg width="100%" height={bars.length * 26} role="img" aria-labelledby={id + "-title " + id + "-description"}>

@@ -4,7 +4,7 @@ import { CopyHash } from "./CopyHash";
 import { Metric } from "@/components/ui/Metric";
 import { Panel } from "@/components/ui/Panel";
 import type { WorkspaceResponse } from "@/lib/contracts";
-import { displayedPrice, timestamp, usd } from "@/lib/client/format";
+import { displayedPrice, riskTierLabel, timestamp, usd } from "@/lib/client/format";
 import { PositionsTable, type PositionRow } from "./PositionsTable";
 
 export function PortfolioStage({ workspace }: { readonly workspace: WorkspaceResponse }) {
@@ -26,7 +26,7 @@ export function PortfolioStage({ workspace }: { readonly workspace: WorkspaceRes
         <Metric label="Maintenance margin" value={usd(current.maintenanceMarginAtoms)} />
         <Metric label="Maintenance surplus" value={usd(current.maintenanceSurplusAtoms, true)}
           tone={toBig(current.maintenanceSurplusAtoms) < 0n ? "breach" : "neutral"} />
-        <Metric label="Risk tier" value={current.riskTier.toLowerCase() === "safe" ? "Meets initial margin" : current.riskTier} />
+        <Metric label="Risk tier" value={riskTierLabel(current.riskTier)} />
         <Metric label="Gross notional" value={usd(current.grossNotionalAtoms)} />
       </div>
     </Panel>
