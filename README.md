@@ -4,9 +4,9 @@
 
 **What is the smallest reduce-only cut that brings this Phoenix account through the stress I choose?** Rivorn finds it, compares it with pro-rata trimming, closing the largest position first and doing nothing under identical assumptions, and checks the exact orders against the live Phoenix program before anything is signed.
 
-[![Rivorn demo cover: on a live Phoenix mainnet account, Rivorn meets the buffer with a $2,934.16 cut against $146,725.63 for closing the position. Download the narrated demo.](docs/media/rivorn-cover.jpg)](docs/media/rivorn-demo.mp4?raw=true)
+[![Rivorn demo cover: on a live Phoenix mainnet account, Rivorn meets the buffer with a $2,934.16 cut against $146,725.63 for closing the position. Watch the narrated demo on YouTube.](docs/media/rivorn-cover.jpg)](https://youtu.be/S5IKd94vass)
 
-**[Download the narrated demo · MP4 · 2 min 16 sec](docs/media/rivorn-demo.mp4?raw=true)** · **[Try the app](https://rivorn.vercel.app)** · **[Try a live account](https://rivorn.vercel.app/inspect?example=1)** · **[Open the recovery lab](https://rivorn.vercel.app/lab)**
+**[Watch the narrated demo on YouTube · 2 min 16 sec](https://youtu.be/S5IKd94vass)** ([MP4 download](docs/media/rivorn-demo.mp4?raw=true)) · **[Try the app](https://rivorn.vercel.app)** · **[Try a live account](https://rivorn.vercel.app/inspect?example=1)** · **[Open the recovery lab](https://rivorn.vercel.app/lab)**
 
 Built for the Solana Perpetuals and Prediction Markets hackathon, Solana Foundation main track, Perpetuals category. Everything in this repository was built during the hackathon, December 2026.
 
